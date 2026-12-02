@@ -239,6 +239,10 @@ class Member:
                     self.poster, self.term, self.poster_seen = p, max(self.term, m["term"]), self.now
         elif self.role == "standby":
             self.term = max(self.term, m["term"])
+            named = m.get("poster")
+            if named and named != self.me and named in m["sees"] and m["sees"][named] <= self.T:
+                if self.poster is None or (self.poster != named and not self.reachable(self.poster)):
+                    self.poster = named                          # a server just restarted learns who is posting from any server that hears it
             if self.poster is not None and m.get("poster") == self.poster and self.poster in m["sees"]:
                 self.poster_seen = max(self.poster_seen or 0, self.now - m["sees"][self.poster])      # the poster is alive, heard through a third server
         # catch up on anything missed: sightings, then the record

@@ -183,7 +183,10 @@ class Engine:
         return res
 
     def _publish(self, t, tier, code, o, detail, now, ev, old, new):
-        dedupe = digest({"target": t["id"], "code": code, "before": digest(old), "after": digest(new), "d": detail.get("date_id")})
+        # An alert is identified by what changed, not by the exact before/after states: a source whose servers disagree
+        # (seen live: Microsoft's key list flips between copies mid-rotation) must not post the same change twice.
+        what = {k: v for k, v in o.items() if k not in ("date", "commitment")}
+        dedupe = digest({"target": t["id"], "code": code, "what": what, "detail": detail})
         if self.feed.has(dedupe):
             return None
         d = dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role"))
