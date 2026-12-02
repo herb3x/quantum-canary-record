@@ -1,0 +1,217 @@
+"""Pipeline core: per-vantage raw data -> validated state -> confirmation -> diff -> classify -> signed alert.
+Deterministic: output depends only on (configuration, stored state, inputs, the 'now' passed in)."""
+import json, os, hashlib, collections
+from .parse import PARSERS, BadData
+from .feeds import parse_feed
+PARSERS["feed"] = parse_feed
+from .rules import classify, PUBLIC, PRIORITY
+from .alert import Feed, digest, canonical, sentence, render
+
+# Confirmation settings (rule table v1.2). Overridable in the configuration under "confirm".
+DEFAULT_CONFIRM = {"vantages": 3, "signed_quorum": 1, "unsigned_quorum": 2}
+
+def _freshness(state):
+    """Orders two validly signed states of the same target. A signed object is only accepted if it is not older
+    than the one already held: this is what makes posting on a single sighting safe against replays."""
+    if state["kind"] == "certset":
+        return state["crl_number"]
+    if state["kind"] == "dnskey":
+        return state.get("sig_inception", 0)
+    return 0
+
+class Engine:
+    def __init__(self, cfg, workdir, signing_key, sink, rule_digest):
+        self.cfg, self.dir, self.sink, self.rule_digest = cfg, workdir, sink, rule_digest
+        os.makedirs(os.path.join(workdir, "evidence"), exist_ok=True)
+        self.state_path = os.path.join(workdir, "state.json")
+        self.state = json.load(open(self.state_path)) if os.path.exists(self.state_path) else {}
+        self.feed = Feed(os.path.join(workdir, "feed.jsonl"), signing_key)
+
+    def _log(self, name, rec):
+        with open(os.path.join(self.dir, name), "a", encoding="utf-8") as f:
+            f.write(canonical(rec).decode() + "\n")
+
+    def _save(self):
+        tmp = self.state_path + ".tmp"
+        json.dump(self.state, open(tmp, "w"), sort_keys=True)
+        os.replace(tmp, self.state_path)
+
+    def _store(self, raw):
+        h = hashlib.sha256(raw).hexdigest()
+        p = os.path.join(self.dir, "evidence", h)
+        if not os.path.exists(p):
+            with open(p + ".tmp", "wb") as f:                # written whole or not at all: a half-written file must never be published
+                f.write(raw)
+            os.replace(p + ".tmp", p)
+        return h
+
+    def step(self, now, fetched):
+        """now: 'YYYY-MM-DDTHH:MM:SSZ'. fetched: {target_id: [ {'resources': {name: bytes}} | {'error': str}, ... ]}"""
+        if os.path.exists(self.sink.kill):
+            return []          # kill switch: observe nothing, change nothing, publish nothing
+        out = []
+        for t in self.cfg["targets"]:
+            if t["id"] in fetched:
+                out += self._target(t, now, fetched[t["id"]])
+        self._save()
+        return out
+
+    def _target(self, t, now, obs):
+        states, ev = [], []
+        for i, o in enumerate(obs):
+            if "error" in o:
+                states.append(None); self._log("observations.jsonl", {"t": now, "target": t["id"], "vantage": i, "outage": o["error"]}); continue
+            hashes = {n: self._store(b) for n, b in sorted(o["resources"].items())}
+            try:
+                if any(len(b) == 0 for b in o["resources"].values()):
+                    raise BadData("empty body")
+                s = PARSERS[t["kind"]](o["resources"], t.get("parser", {}), now)
+                states.append(s); ev.append({"vantage": i, "sha256": hashes})
+                self._log("observations.jsonl", {"t": now, "target": t["id"], "vantage": i, "sha256": hashes, "state": digest(s)})
+            except Exception as e:                           # any failure to read is an outage, never a change and never a crash
+                states.append(None)
+                self._log("observations.jsonl", {"t": now, "target": t["id"], "vantage": i, "sha256": hashes, "outage": str(e) or type(e).__name__})
+        st = self.state.setdefault(t["id"], {"confirmed": None})
+        agreed = self._confirm(t, st, states)
+        if agreed is None:
+            return []
+        if st["confirmed"] is None:
+            st["confirmed"] = agreed
+            self._log("grey.jsonl", {"t": now, "target": t["id"], "code": "baseline_recorded"})
+            return []
+        if t["evidence_class"] == "target-signed" and _freshness(agreed) < _freshness(st["confirmed"]):
+            self._log("grey.jsonl", {"t": now, "target": t["id"], "code": "stale_or_replayed_signed_object_ignored"})
+            return []
+        old, new = st["confirmed"], agreed
+        if t["kind"] == "certset":
+            merged = dict(old["cas"]); merged.update(new["cas"]); new = dict(new, cas=merged)
+        if t["kind"] == "feed":                      # posts that scroll off the feed stay known
+            merged = dict(new["entries"]); merged.update(old["entries"]); new = dict(new, entries=merged)
+        if digest(old) == digest(new):
+            return []
+        found = self._diff(t, old, new, now)
+        st["confirmed"] = new
+        emitted, public = [], []
+        for o, detail in found:
+            tier, code = classify(o)
+            (public if tier in PUBLIC else emitted).append((tier, code, o, detail))
+        public.sort(key=lambda x: PRIORITY[x[0]])
+        for i, (tier, code, o, detail) in enumerate(public):
+            if i > 0 and t["kind"] != "feed":
+                self._log("grey.jsonl", {"t": now, "target": t["id"], "code": code, "suppressed_by": public[0][1]}); continue
+            out = self._publish(t, tier, code, o, detail, now, ev, old, new)
+            if out:
+                emitted.append(out)
+        for x in emitted:
+            if isinstance(x, tuple):
+                self._log("grey.jsonl", {"t": now, "target": t["id"], "tier": x[0], "code": x[1]})
+                if x[1] == "recogniser_gap":
+                    self.sink.operational("%s: unrecognised algorithm identifier at %s; recogniser needs a new version" % (now, t["id"]))
+        return [x for x in emitted if isinstance(x, dict)]
+
+    def _confirm(self, t, st, states):
+        """Signed data: one valid sighting is enough, provided it is not older than what is held.
+        Unsigned data: the same new state must be seen by `unsigned_quorum` vantages in the same round
+        (the coordinator triggers that round the instant any one vantage reports a change)."""
+        c = dict(DEFAULT_CONFIRM, **self.cfg.get("confirm", {}))
+        valid = [s for s in states if s is not None]
+        if not valid:
+            return None
+        counts = collections.Counter(digest(s) for s in valid)
+        by = {digest(s): s for s in valid}
+        cur = digest(st["confirmed"]) if st["confirmed"] is not None else None
+        signed = t["evidence_class"] == "target-signed"
+        need = c["signed_quorum"] if signed else c["unsigned_quorum"]
+        fresh = [h for h, n in counts.items() if n >= need and h != cur]
+        if signed and st["confirmed"] is not None:
+            fresh = [h for h in fresh if _freshness(by[h]) >= _freshness(st["confirmed"])]
+        if fresh:
+            return by[max(fresh, key=lambda h: (_freshness(by[h]), counts[h], h))]
+        return by[cur] if cur in counts and counts[cur] >= need else None
+
+    # ---- diff: stored state vs newly confirmed state -> observations for the classifier
+    def _active(self, s, now):
+        return {k: v for k, v in s["cas"].items() if v["serial"] not in s["revoked"] and v["not_after"] >= now[:10]}
+
+    def _diff(self, t, old, new, now):
+        base = {"self_operated": t["self_operated"], "evidence_class": t["evidence_class"], "date": now[:10], "commitment": t.get("commitment")}
+        res = []
+        if t["kind"] in ("certset", "jwks", "dnskey", "rootstore"):
+            a = self._active(old, now) if t["kind"] == "certset" else old["keys"]
+            b = self._active(new, now) if t["kind"] == "certset" else new["keys"]
+            if t["kind"] == "certset":
+                known = {v["serial"]: v for v in new["cas"].values()}
+                for serial, reason in sorted(new["revoked"].items()):
+                    if serial in old["revoked"]:
+                        continue
+                    ca = known.get(serial)
+                    res.append(({"kind": "revocation", "signature_valid": True, "subject_is_watched_ca": ca is not None, "reason": reason},
+                                {"issuer": t["issuer_label"], "ca_name": (ca or {}).get("subject", serial), "reason": reason or "none given"}))
+            if set(a) != set(b):
+                fam = lambda s: sorted({v["family"] for v in s.values()})
+                grp = lambda s: sorted({v["group"] for v in s.values() if v["family"] == "classical"})
+                pqn = lambda s: sorted({v["name"] for v in s.values() if v["family"] in ("pq", "hybrid")})
+                o = dict(base, kind="posture", before=fam(a), after=fam(b), groups_before=grp(a), groups_after=grp(b))
+                d = {"added_pq": sorted(set(pqn(b)) - set(pqn(a))) or pqn(b), "classical_groups": grp(b) or grp(a),
+                     "removed_groups": sorted(set(grp(a)) - set(grp(b))), "after_names": pqn(b) or grp(b), "after_groups": grp(b),
+                     "planned_raw": (t.get("commitment") or {}).get("raw")}
+                res.append((o, d))
+        elif t["kind"] == "document":
+            clean = old["skeleton"] == new["skeleton"]
+            changed = False
+            for did in sorted(set(old["dates"]) | set(new["dates"])):
+                a, b = old["dates"].get(did), new["dates"].get(did)
+                if a == b:
+                    continue
+                changed = True
+                iv = lambda x: None if x is None else {"earliest": x["earliest"], "latest": x["latest"]}
+                res.append(({"kind": "timetable", "old": iv(a), "new": iv(b), "clean": clean, "text_changed": not clean},
+                            {"milestone": t["milestones"][did], "old_raw": (a or {}).get("raw"), "new_raw": (b or {}).get("raw"), "unclean": not clean, "date_id": did}))
+            if not changed:
+                res.append(({"kind": "timetable", "old": {"earliest": "0", "latest": "0"}, "new": {"earliest": "0", "latest": "0"}, "text_changed": True}, {}))
+        elif t["kind"] == "policy":
+            fam = lambda s: sorted({v["family"] for v in s["permitted"].values()})
+            pq = lambda s: {v["name"] for v in s["permitted"].values() if v["family"] in ("pq", "hybrid")}
+            res.append((dict(base, kind="policy", before=fam(old), after=fam(new)), {"added_pq": sorted(pq(new) - pq(old))}))
+        elif t["kind"] == "feed":
+            for eid in sorted(set(new["entries"]) - set(old["entries"])):
+                x = new["entries"][eid]
+                res.append(({"kind": "feed_post", "level": x["level"], "publish": t.get("publish", False)},
+                            {"title": x["title"], "terms": x["terms"], "link": x["link"], "date_id": eid}))
+        elif t["kind"] == "status":
+            res.append(({"kind": "status", "before": old["status"], "after": new["status"]}, {"item": t["item"], "status": new["status"]}))
+        return res
+
+    def _publish(self, t, tier, code, o, detail, now, ev, old, new):
+        dedupe = digest({"target": t["id"], "code": code, "before": digest(old), "after": digest(new), "d": detail.get("date_id")})
+        if self.feed.has(dedupe):
+            return None
+        d = dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role"))
+        c = t.get("commitment")
+        if o["kind"] in ("timetable", "feed_post"):
+            schedule = None
+        elif code == "A2_action_before_window":
+            schedule = "ahead of the published date %s" % c["raw"]
+        elif c and c.get("earliest") and o.get("date", "") >= c["earliest"]:
+            schedule = "matches the published date %s" % c["raw"]
+        else:
+            schedule = "no published schedule covers this change"
+        body = {"type": tier, "code": code.split("_")[0], "rule": code, "organisation": t["organisation"], "target_id": t["id"], "role": t.get("role"),
+                "before": digest(old), "after": digest(new), "schedule": schedule, "what_changed": sentence(code, d),
+                "evidence": ev, "evidence_class": t["evidence_class"], "source_url": detail.get("link") or t["source_url"],
+                "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
+                "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe}
+        a = self.feed.append(body, now[:4])
+        self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
+        return a
+
+    def correct(self, alert_id, what_was_wrong, now):
+        orig = next(e for e in self.feed.entries if e["id"] == alert_id)
+        body = {"type": "correction", "code": "X", "rule": "correction", "organisation": orig["organisation"], "target_id": orig["target_id"], "role": orig.get("role"),
+                "what_changed": '%s stated: "%s" That was wrong: %s' % (alert_id, orig["what_changed"], what_was_wrong),
+                "schedule": None, "evidence": [], "evidence_class": orig["evidence_class"], "source_url": orig["source_url"],
+                "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest, "confirmed_utc": now, "published_utc": now,
+                "corrects": alert_id, "dedupe": digest({"corrects": alert_id, "why": what_was_wrong})}
+        a = self.feed.append(body, now[:4])
+        self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]), reply_to=alert_id)
+        return a

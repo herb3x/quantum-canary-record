@@ -1,0 +1,878 @@
+{
+ "confirm": {
+  "signed_quorum": 1,
+  "unsigned_quorum": 2,
+  "vantages": 3
+ },
+ "evidence_base": "https://github.com/herb3x/quantum-canary-record/tree/main/alerts",
+ "feed_url": "https://github.com/herb3x/quantum-canary-record/blob/main/record/feed.jsonl",
+ "rule_version": "1.2.0-draft",
+ "targets": [
+  {
+   "collect": {
+    "crl": [
+     "http://c.pki.goog/r/r1.crl"
+    ],
+    "index": "https://pki.goog/repo/repo.json",
+    "link_re": "https://i\\.pki\\.goog/[a-z0-9_]+\\.crt",
+    "min_links": 20,
+    "type": "certs_index"
+   },
+   "commitment": {
+    "date_id": "D-GOOG-3",
+    "earliest": "2028-01-01",
+    "kind": "window",
+    "latest": "2028-12-31",
+    "raw": "2028"
+   },
+   "evidence_class": "target-signed",
+   "id": "K-02-R1",
+   "issuer_label": "GTS Root R1",
+   "kind": "certset",
+   "label": "Google Trust Services certificate authorities under GTS Root R1",
+   "organisation": "Google",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIFVzCCAz+gAwIBAgINAgPlk28xsBNJiGuiFzANBgkqhkiG9w0BAQwFADBHMQsw\nCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEU\nMBIGA1UEAxMLR1RTIFJvb3QgUjEwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAw\nMDAwWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZp\nY2VzIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjEwggIiMA0GCSqGSIb3DQEBAQUA\nA4ICDwAwggIKAoICAQC2EQKLHuOhd5s73L+UPreVp0A8of2C+X0yBoJx9vaMf/vo\n27xqLpeXo4xL+Sv2sfnOhB2x+cWX3u+58qPpvBKJXqeqUqv4IyfLpLGcY9vXmX7w\nCl7raKb0xlpHDU0QM+NOsROjyBhsS+z8CZDfnWQpJSMHobTSPS5g4M/SCYe7zUjw\nTcLCeoiKu7rPWRnWr4+wB7CeMfGCwcDfLqZtbBkOtdh+JhpFAz2weaSUKK0Pfybl\nqAj+lug8aJRT7oM6iCsVlgmy4HqMLnXWnOunVmSPlk9orj2XwoSPwLxAwAtcvfaH\nszVsrBhQf4TgTM2S0yDpM7xSma8ytSmzJSq0SPly4cpk9+aCEI3oncKKiPo4Zor8\nY/kB+Xj9e1x3+naH+uzfsQ55lVe0vSbv1gHR6xYKu44LtcXFilWr06zqkUspzBmk\nMiVOKvFlRNACzqrOSbTqn3yDsEB750Orp2yjj32JgfpMpf/VjsPOS+C12LOORc92\nwO1AK/1TD7Cn1TsNsYqiA94xrcx36m97PtbfkSIS5r762DL8EGMUUXLeXdYWk70p\naDPvOmbsB4om3xPXV2V4J95eSRQAogB/mqghtqmxlbCluQ0WEdrHbEg8QOB+DVrN\nVjzRlwW5y0vtOUucxD/SVRNuJLDWcfr0wbrM7Rv1/oFB2ACYPTrIrnqYNxgFlQID\nAQABo0IwQDAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E\nFgQU5K8rJnEaK0gnhS9SZizv8IkTcT4wDQYJKoZIhvcNAQEMBQADggIBAJ+qQibb\nC5u+/x6Wki4+omVKapi6Ist9wTrYggoGxval3sBOh2Z5ofmmWJyq+bXmYOfg6LEe\nQkEzCzc9zolwFcq1JKjPa7XSQCGYzyI0zzvFIoTgxQ6KfF2I5DUkzps+GlQebtuy\nh6f88/qBVRRiClmpIgUxPoLW7ttXNLwzldMXG+gnoot7TiYaelpkttGsN/H9oPM4\n7HLwEXWdyzRSjeZ2axfG34arJ45JK3VmgRAhpuo+9K4l/3wV3s6MJT/KYnAK9y8J\nZgfIPxz88NtFMN9iiMG1D53Dn0reWVlHxYciNuaCp+0KueIHoI17eko8cdLiA6Ef\nMgfdG+RCzgwARWGAtQsgWSl4vflVy2PFPEz0tv/bal8xa5meLMFrUKTX5hgUvYU/\nZ6tGn6D/Qqc6f1zLXbBwHSs09dR2CQzreExZBfMzQsNhFRAbd03OIozUhfJFfbdT\n6u9AWpQKXCBfTkBdYiJ23//OYb2MI3jSNwLgjt7RETeJ9r/tSQdirpLsQBqvFAnZ\n0E6yove+7u7Y/9waLd64NnHi/Hm3lCXRSHNboTXns5lndcEZOitHTtNCjv0xyBZm\n2tIMPNuzjsmhDYAPexZ3FL//2wmUspO8IFgV6dtxQ/PeEMMA3KgqlbbC1j+Qa3bb\nbP6MvPJwNQzcmRk13NfIRmPVNnGuV/u3gm3c\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://pki.goog/repository/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://c.pki.goog/r/r2.crl"
+    ],
+    "index": "https://pki.goog/repo/repo.json",
+    "link_re": "https://i\\.pki\\.goog/[a-z0-9_]+\\.crt",
+    "min_links": 20,
+    "type": "certs_index"
+   },
+   "commitment": {
+    "date_id": "D-GOOG-3",
+    "earliest": "2028-01-01",
+    "kind": "window",
+    "latest": "2028-12-31",
+    "raw": "2028"
+   },
+   "evidence_class": "target-signed",
+   "id": "K-02-R2",
+   "issuer_label": "GTS Root R2",
+   "kind": "certset",
+   "label": "Google Trust Services certificate authorities under GTS Root R2",
+   "organisation": "Google",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIFVzCCAz+gAwIBAgINAgPlrsWNBCUaqxElqjANBgkqhkiG9w0BAQwFADBHMQsw\nCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEU\nMBIGA1UEAxMLR1RTIFJvb3QgUjIwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAw\nMDAwWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZp\nY2VzIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjIwggIiMA0GCSqGSIb3DQEBAQUA\nA4ICDwAwggIKAoICAQDO3v2m++zsFDQ8BwZabFn3GTXd98GdVarTzTukk3LvCvpt\nnfbwhYBboUhSnznFt+4orO/LdmgUud+tAWyZH8QiHZ/+cnfgLFuv5AS/T3KgGjSY\n6Dlo7JUle3ah5mm5hRm9iYz+re026nO8/4Piy33B0s5Ks40FnotJk9/BW9BuXvAu\nMC6C/Pq8tBcKSOWIm8Wba96wyrQD8Nr0kLhlZPdcTK3ofmZemde4wj7I0BOdre7k\nRXuJVfeKH2JShBKzwkCX44ofR5GmdFrS+LFjKBC4swm4VndAoiaYecb+3yXuPuWg\nf9RhD1FLPD+M2uFwdNjCaKH5wQzpoeJ/u1U8dgbuak7MkogwTZq9TwtImoS1mKPV\n+3PBV2HdKFZ1E66HjucMUQkQdYhMvI35ezzUIkgfKtzra7tEscszcTJGr61K8Yzo\ndDqs5xoic4DSMPclQsciOzsSrZYuxsN2B6ogtzVJV+mSSeh2FnIxZyuWfoqjx5RW\nIr9qS34BIbIjMt/kmkRtWVtd9QCgHJvGeJeNkP+byKq0rxFROV7Z+2et1VsRnTKa\nG73VululycslaVNVJ1zgyjbLiGH7HrfQy+4W+9OmTN6SpdTi3/UGVN4unUu0kzCq\ngc7dGtxRcw1PcOnlthYhGXmy5okLdWTK1au8CcEYof/UVKGFPP0UJAOyh9OktwID\nAQABo0IwQDAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E\nFgQUu//KjiOfT5nK2+JopqUVJxce2Q4wDQYJKoZIhvcNAQEMBQADggIBAB/Kzt3H\nvqGf2SdMC9wXmBFqiN495nFWcrKeGk6c1SuYJF2ba3uwM4IJvd8lRuqYnrYb/oM8\n0mJhwQTtzuDFycgTE1XnqGOtjHsB/ncw4c5omwX4Eu55MaBBRTUoCnGkJE+M3DyC\nB19m3H0Q/gxhswWV7uGugQ+o+MePTagjAiZrHYNSVc61LwDKgEDg4XSsYPWHgJ2u\nNmSRXbBoGOqKYcl3qJfEycel/FVL8/B/uWU9J2jQzGv6U53hkRrJXRqWbTKH7QMg\nyALOWr7Z6v2yTcQvG99fevX4i8buMTolUVVnjWQye+mew4K6Ki3pHrTgSAai/Gev\nHyICc/sgCq+dVEuhzf9gR7A/Xe8bVr2XIZYtCtFenTgCR2y59PYjJbigapordwj6\nxLEokCZYCDzifqrXPW+6MYgKBesntaFJ7qBFVHvmJ2WZICGoo7z7GJa7Um8M7YNR\nTOlZ4iBgxcJlkoKM8xAfDoqXvneCbT+PHV28SSe9zE8P4c52hgQjxcCMElv924Sg\nJPFI/2R80L5cFtHvma3AH/vLrrw4IgYmZNralw4/KBVEqE8AyvCazM90arQ+POuV\n7LXTWtiBmelDGDfrs7vRWGJB82bSj6p4lVQgw1oudCvV0b4YacCs1aTPObpRhANl\n6WLAYv7YTVWW4tAR+kg0Eeye7QUd5MjWHYbL\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://pki.goog/repository/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://c.pki.goog/r/r3.crl"
+    ],
+    "index": "https://pki.goog/repo/repo.json",
+    "link_re": "https://i\\.pki\\.goog/[a-z0-9_]+\\.crt",
+    "min_links": 20,
+    "type": "certs_index"
+   },
+   "commitment": {
+    "date_id": "D-GOOG-3",
+    "earliest": "2028-01-01",
+    "kind": "window",
+    "latest": "2028-12-31",
+    "raw": "2028"
+   },
+   "evidence_class": "target-signed",
+   "id": "K-02-R3",
+   "issuer_label": "GTS Root R3",
+   "kind": "certset",
+   "label": "Google Trust Services certificate authorities under GTS Root R3",
+   "organisation": "Google",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIICCTCCAY6gAwIBAgINAgPluILrIPglJ209ZjAKBggqhkjOPQQDAzBHMQswCQYD\nVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEUMBIG\nA1UEAxMLR1RTIFJvb3QgUjMwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAwMDAw\nWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2Vz\nIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjMwdjAQBgcqhkjOPQIBBgUrgQQAIgNi\nAAQfTzOHMymKoYTey8chWEGJ6ladK0uFxh1MJ7x/JlFyb+Kf1qPKzEUURout736G\njOyxfi//qXGdGIRFBEFVbivqJn+7kAHjSxm65FSWRQmx1WyRRK2EE46ajA2ADDL2\n4CejQjBAMA4GA1UdDwEB/wQEAwIBhjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW\nBBTB8Sa6oC2uhYHP0/EqEr24Cmf9vDAKBggqhkjOPQQDAwNpADBmAjEA9uEglRR7\nVKOQFhG/hMjqb2sXnh5GmCCbn9MN2azTL818+FsuVbu/3ZL3pAzcMeGiAjEA/Jdm\nZuVDFhOD3cffL74UOO0BzrEXGhF16b0DjyZ+hOXJYKaV11RZt+cRLInUue4X\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://pki.goog/repository/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://c.pki.goog/r/r4.crl"
+    ],
+    "index": "https://pki.goog/repo/repo.json",
+    "link_re": "https://i\\.pki\\.goog/[a-z0-9_]+\\.crt",
+    "min_links": 20,
+    "type": "certs_index"
+   },
+   "commitment": {
+    "date_id": "D-GOOG-3",
+    "earliest": "2028-01-01",
+    "kind": "window",
+    "latest": "2028-12-31",
+    "raw": "2028"
+   },
+   "evidence_class": "target-signed",
+   "id": "K-02-R4",
+   "issuer_label": "GTS Root R4",
+   "kind": "certset",
+   "label": "Google Trust Services certificate authorities under GTS Root R4",
+   "organisation": "Google",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIICCTCCAY6gAwIBAgINAgPlwGjvYxqccpBQUjAKBggqhkjOPQQDAzBHMQswCQYD\nVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEUMBIG\nA1UEAxMLR1RTIFJvb3QgUjQwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAwMDAw\nWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2Vz\nIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjQwdjAQBgcqhkjOPQIBBgUrgQQAIgNi\nAATzdHOnaItgrkO4NcWBMHtLSZ37wWHO5t5GvWvVYRg1rkDdc/eJkTBa6zzuhXyi\nQHY7qca4R9gq55KRanPpsXI5nymfopjTX15YhmUPoYRlBtHci8nHc8iMai/lxKvR\nHYqjQjBAMA4GA1UdDwEB/wQEAwIBhjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW\nBBSATNbrdP9JNqPV2Py1PsVq8JQdjDAKBggqhkjOPQQDAwNpADBmAjEA6ED/g94D\n9J+uHXqnLrmvT/aDHQ4thQEd0dlq7A/Cr8deVl5c1RxYIigL9zC2L7F8AjEA8GE8\np/SgguMh1YQdc4acLa/KNJvxn7kjNuK8YAOdgLOaVsjh4rsUecrNIdSUtUlD\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://pki.goog/repository/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://crl.disa.mil/crl/DODROOTCA3.crl",
+     "http://crl.gds.disa.mil/crl/DODROOTCA3.crl"
+    ],
+    "member_re": "Certificates_PKCS7_v[0-9_]+_DoD\\.der\\.p7b$",
+    "type": "zip_pkcs7",
+    "url": "https://dl.dod.cyber.mil/wp-content/uploads/pki-pke/zip/unclass-certificates_pkcs7_DoD.zip"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-05-R3",
+   "issuer_label": "DoD Root CA 3",
+   "kind": "certset",
+   "label": "DoD certificate authorities under DoD Root CA 3",
+   "organisation": "US Department of Defense",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIDczCCAlugAwIBAgIBATANBgkqhkiG9w0BAQsFADBbMQswCQYDVQQGEwJVUzEY\nMBYGA1UEChMPVS5TLiBHb3Zlcm5tZW50MQwwCgYDVQQLEwNEb0QxDDAKBgNVBAsT\nA1BLSTEWMBQGA1UEAxMNRG9EIFJvb3QgQ0EgMzAeFw0xMjAzMjAxODQ2NDFaFw0y\nOTEyMzAxODQ2NDFaMFsxCzAJBgNVBAYTAlVTMRgwFgYDVQQKEw9VLlMuIEdvdmVy\nbm1lbnQxDDAKBgNVBAsTA0RvRDEMMAoGA1UECxMDUEtJMRYwFAYDVQQDEw1Eb0Qg\nUm9vdCBDQSAzMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqewUcoro\nS3Cj2hADhKb7pzYNKjpSFr8wFVKGBUcgz6qmzXXEZG7v8WAjywpmQK60yGgqAFFo\nSTfpWTJNlbxDJ+lAjToQzhS8Qxih+d7M54V2c14YGiNbvT8f8u2NGcwD0UCkj6cg\nAkwnWnk29qM3IY4AWgYWytNVlm8xKbtyDsviSFHy1DekNdZv7hezsQarCxmG6CNt\nMRsoeGXF3mJSvMF96+6gXVQE+7LLK7IjVJGCTPC/unRAOwwERYBnXMXrolfDGn8K\nLb1/udzBmbDIB+QMhjaUOiUv8n3mlzwblLSXWQbJOuQL2erp/DtzNG/955jk86HC\nkF8c9T8u1xnTfwIDAQABo0IwQDAdBgNVHQ4EFgQUbIqUonexgHIdgXoWqvLczmbu\nRcAwDgYDVR0PAQH/BAQDAgGGMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL\nBQADggEBAJ9xpMC2ltKAQ6BI6R92BPnFPK1mGFhjm8O26GiKhVpCZhK00uaLiH+H\n9Jj1qMYJyR/wLB/sgrj0pUc4wTMr30x+mr4LC7HLD3xQKBDPio2i6bqshtfUsZNf\nIo+WBbRODHWRfdPy55TClBR2T48MqxCHWDKFB3WGEgte6lO0CshMhJIf6+hBhjy6\n9E5BStFsWEdBw4Za8u7p8pgnguouNtb4Bl6C8aBSk0QJutKpGVpYo6hdIG1PZPgw\nhxuQE0iBzcqQxw3B1Jg/jvIOV2gzEo6ZCbHw5PYQ9DbySb3qozjIVkEjg5rfoRs1\nfOs/QbP1b0s6Xq5vk3aY0vGZnUXEjnI=\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://www.cyber.mil/pki-pke/document-library/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://crl.disa.mil/crl/DODROOTCA5.crl",
+     "http://crl.gds.disa.mil/crl/DODROOTCA5.crl"
+    ],
+    "member_re": "Certificates_PKCS7_v[0-9_]+_DoD\\.der\\.p7b$",
+    "type": "zip_pkcs7",
+    "url": "https://dl.dod.cyber.mil/wp-content/uploads/pki-pke/zip/unclass-certificates_pkcs7_DoD.zip"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-05-R5",
+   "issuer_label": "DoD Root CA 5",
+   "kind": "certset",
+   "label": "DoD certificate authorities under DoD Root CA 5",
+   "organisation": "US Department of Defense",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIICJDCCAaqgAwIBAgIBDzAKBggqhkjOPQQDAzBbMQswCQYDVQQGEwJVUzEYMBYG\nA1UEChMPVS5TLiBHb3Zlcm5tZW50MQwwCgYDVQQLEwNEb0QxDDAKBgNVBAsTA1BL\nSTEWMBQGA1UEAxMNRG9EIFJvb3QgQ0EgNTAeFw0xNjA2MTQxNzE3MjdaFw00MTA2\nMTQxNzE3MjdaMFsxCzAJBgNVBAYTAlVTMRgwFgYDVQQKEw9VLlMuIEdvdmVybm1l\nbnQxDDAKBgNVBAsTA0RvRDEMMAoGA1UECxMDUEtJMRYwFAYDVQQDEw1Eb0QgUm9v\ndCBDQSA1MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAENmLeC07Ax9cpRTp/HJnmKiF2\nsQDdjEf/wLG0+s46TlL7p+02LRweHJCNl6orpuLTc3N8XBzQZ/QKKdOQhOtR5fFe\nHMDShoTFbdEkSQ7sF4nkaMjeGlwaBtA4GTMpARqBo0IwQDAdBgNVHQ4EFgQUhsAV\nQvtxdtw+LRFbIRBENcrB3BQwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQFMAMB\nAf8wCgYIKoZIzj0EAwMDaAAwZQIwQQbk3t5iNJ3fuKoW2W2iOB85IlfJcIQfkw9X\nfgUvpUszzRXqV9XSKx+bjXzOarbMAjEAt4HS4TuTzxFk3AsvF9Jt1dgF5FByYmXc\npDzKYaUGmsn77cQwyXuJ4KW+Y1XmnBHj\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://www.cyber.mil/pki-pke/document-library/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://crl.disa.mil/crl/DODROOTCA6.crl",
+     "http://crl.gds.disa.mil/crl/DODROOTCA6.crl"
+    ],
+    "member_re": "Certificates_PKCS7_v[0-9_]+_DoD\\.der\\.p7b$",
+    "type": "zip_pkcs7",
+    "url": "https://dl.dod.cyber.mil/wp-content/uploads/pki-pke/zip/unclass-certificates_pkcs7_DoD.zip"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-05-R6",
+   "issuer_label": "DoD Root CA 6",
+   "kind": "certset",
+   "label": "DoD certificate authorities under DoD Root CA 6",
+   "organisation": "US Department of Defense",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIFdTCCA12gAwIBAgIBATANBgkqhkiG9w0BAQwFADBbMQswCQYDVQQGEwJVUzEY\nMBYGA1UEChMPVS5TLiBHb3Zlcm5tZW50MQwwCgYDVQQLEwNEb0QxDDAKBgNVBAsT\nA1BLSTEWMBQGA1UEAxMNRG9EIFJvb3QgQ0EgNjAgFw0yMzAxMjQxNjM2MTdaGA8y\nMDUzMDEyNDE2MzYxN1owWzELMAkGA1UEBhMCVVMxGDAWBgNVBAoTD1UuUy4gR292\nZXJubWVudDEMMAoGA1UECxMDRG9EMQwwCgYDVQQLEwNQS0kxFjAUBgNVBAMTDURv\nRCBSb290IENBIDYwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC8qBu+\n0w51OkG8fw3ReHS/itcp9AEFC4ETwumtfwlS+tmxBU3ulJPATIHC/TCOg6Tksvij\nvwt8RJdmgOUQj1u/+PEo6C7tgBgM5t0RR3kYCFI2j1tRObJ4XVFEaLlKJF9kytCe\ng78cZ/vlG55tUCTlhAVa09FB+p9YlX5TNjvvE577gB+veOIOQdF2uijeDqcN9ui8\naxzuBJwLI5oju1CysBrQZ/yeObMN9/IIsvFT2ANdEVZ6QdChTtwmhdtAxFezlaio\nJB4984TE5aN4K76Qea9vzmjQ1Pmn23tGczVNwpyRY7hOz5v7SanwZQTJ7xm6RUkT\nLuHjFdVwf0x085t4DjhoXZ4WYkZqT0YGNHBngl3r0nMUSBxpbQ8lmOfh+D5irUrB\nxUYPYBesrtC/L0sxQBzOMqUYbMupNz3lDilZPcueo9fNdyB4Fau932rW13/j9C8K\ntzbAgYAPzmuuwRMxdS3JXB8r3Ztc/MIlsXxbXbqJMdUgLZ0zGVoS0Vp8Wvxt7eKI\nr94GfQHavb2PX+3tG2BnOoJ4FgNrEbS2817nh61Lw80FHI7hbMmfYIaVXfkdquHG\nOOj6ruCVXIjEInWv7Si6YfvzV+vhPub8fm4TnypKKqp+7USKHGx/hyIh/QDQvhrm\nMcYDAGN4JpIyxSWg+Ajqb7b+HQ8d+H7/NmnpsQIDAQABo0IwQDAdBgNVHQ4EFgQU\nE088u9tdRSmllHC22qyeTOIvwQswDgYDVR0PAQH/BAQDAgGGMA8GA1UdEwEB/wQF\nMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBALac2eECg9Y3IQkM+2p7o6sh8DgXg4gl\n2QM9pjooxYP9DrGfmakijvXIzfVNyH3kcziRT78q9Q+gI5Y6LLgsOSdYEPM10P6R\ndQwapC776B4iVAnPwl/YQel6/mNGl2wNUoHC5XY/fpAkfMaAmHbTZM7qqdHIC7ht\nvyTnAwaXxZEFrdWKx+SNFfDY3wJTsuP5+u+G5Gz/dG4Kgi/tXhS/9rhdpUMhFs7U\nDIM5ccGRbHNwspX43JytVb61Tm0TmKggrdQ7dRSW/IFtjucjRbD5+cD8NXk1zhD+\n2wVhZnKe/WMTv/YHRno1fwyehb+3PFyiuLEmqXEfxVD5B4fXqkhSl3BY10wSpvCp\nvYt8G7CA0l0S2eLdrYUbbaWBwC3XtboLFDxdvvEJ3e9Ary5k4+hHhdtiYPaNv7HV\nVg7J8R8Pm9MCTk7A54K/dLXZwt6qQLI+NRQurFYMZD6/o40+puaugO/c4i93AtFg\nT5OZGqPeI+TQ5f8wrLuUnoxo1qIyH/0xT2m4C8fqM07wi6UZcoeF61cIHSLEzg58\ndsRNzH8ZGLP6i/r5v2Fvys8RSn5XKcO6OmYhUtYRoH2YWNn5hHd1ZzkXNA1XsHkb\nYbtC5WKGy20xlU9SgvPfz+cNrdFtyWN7lAyMywMEA7KqmtQt8pJePcjbxzwdqoft\nNKrk3ucpMoHF\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://www.cyber.mil/pki-pke/document-library/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://repo.fpki.gov/fcpca/fcpcag2.crl"
+    ],
+    "pace": "fast",
+    "type": "pkcs7",
+    "url": "http://repo.fpki.gov/fcpca/caCertsIssuedByfcpcag2.p7c"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-06",
+   "issuer_label": "Federal Common Policy CA G2",
+   "kind": "certset",
+   "label": "certificate authorities under Federal Common Policy CA G2",
+   "organisation": "US Federal PKI",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIF3TCCA8WgAwIBAgIUIeW5oMyVbeJ4ygErqP3Fipiz++owDQYJKoZIhvcNAQEM\nBQAwXDELMAkGA1UEBhMCVVMxGDAWBgNVBAoTD1UuUy4gR292ZXJubWVudDENMAsG\nA1UECxMERlBLSTEkMCIGA1UEAxMbRmVkZXJhbCBDb21tb24gUG9saWN5IENBIEcy\nMB4XDTIwMTAxNDEzMzUxMloXDTQwMTAxNDEzMzUxMlowXDELMAkGA1UEBhMCVVMx\nGDAWBgNVBAoTD1UuUy4gR292ZXJubWVudDENMAsGA1UECxMERlBLSTEkMCIGA1UE\nAxMbRmVkZXJhbCBDb21tb24gUG9saWN5IENBIEcyMIICIjANBgkqhkiG9w0BAQEF\nAAOCAg8AMIICCgKCAgEA19fTFzEmIRgQKkFty6+99sRRjCTYBYh7LloRpCZs4rgp\nBk+/5P4aZYd5v01GYBfOKywGJyFh4xk33/Q4yACoOT1uZOloNq/qhhT0r92UogKf\n77n5JgMhvg/bThVB3lxxahZQMM0YqUhg1rtaKRKsXm0AplhalNT6c3mA3YDSt4+7\n5i105oE3JbsFjDY5DtGMYB9JIhxobtWTSnhL5E5HzO0GVI9UvhWAPVAhxm8oT4wx\nSOIjZ/MywXflfBrDktZu1PNsJkkYJpvFgDmSFuEPzivcOrytoPiPfgXMqY/P7zO4\nopLrh2EV5yA4XYEdoyA2dVD8jmm+Lk7zgRFah/84P2guxNtWpZAtQ9Nsag4w4Emt\nRq82JLqZQlyrMbvLvhWFecEkyfDzwGkFRIOBn1IbUfKTtN5GWpndl8HCUPbR2i7h\npV9CFfkXTgsLGTwMNV2xPz2xThrLDu0jrDG+3/k42jB7KH3SQse72yo6MyNF46uu\nmO7vORHlhOTVkWyxotBU327XZfq3BNupUDL6+R4dUG+pQADSstRJ60gePp0IAtQS\nHZYd1iRiXKpTLl0kofB2Y3LgAFNdYmaHrbrid0dlKIs9QioDwjm+wrDLAmuT4bjL\nZePhc3qt8ubjhZN2Naz+4YP5+nfSPPClLiyM/UT2el7eY4l6OaqXMIRfJxNIHwcC\nAwEAAaOBljCBkzAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAdBgNV\nHQ4EFgQU9CdcqcN8R/T6pqewWZeq3TUmF+MwUQYIKwYBBQUHAQsERTBDMEEGCCsG\nAQUFBzAFhjVodHRwOi8vcmVwby5mcGtpLmdvdi9mY3BjYS9jYUNlcnRzSXNzdWVk\nQnlmY3BjYWcyLnA3YzANBgkqhkiG9w0BAQwFAAOCAgEAAWQ3MAzwzr3O1RSBkg06\nNCj7eIL7/I5fwTBLhpoMhE0XoaoPUie0gqRo3KO2MhuBtacjy55ihIY87hShGoKQ\ncbA1fh7e4Cly5QkOY+KbQsltkKzgod2zmPyC0bEOYD2LO141HyeDWdQ6dDXDz6dr\n8ObntOfMzgdo7vodCMuKU8+ysTdxRxTCi6AVz3uqe5k+ObJYpC0aXHNMy1OnFgL6\noxMeGMlSecU/QUAIf0ncDurYFSctFwXitTC0CrcLO9/AGHqTFSHzUrIlbrgd/aGO\n+E3o3QoU+ThCPPnu1K2KZLG4pyMqdBm4y7rVGPRikLmFhIv/b6b2CL8yiYL0+mJD\ncrTVs0PYfALtQxMpSA8n053gajlPwhG3O5jcL8SzqlaGPmGqpnEi9aWAYHJXTzbj\nzGUAc2u8+Kw8Xv4JffhVWIxVKH4NS5PCtgXwxifgrmPi0/uU1w0crclEsSsya7FI\nBVRTURoSwwda25wIIWPIkQsQK1snJxgEyUzXi10MUDR0WSDqQAdhbOLcmcyhED5h\nphYQnf8sD8FpoUDjoLCPkU/ytfZoplmcBM4SQ4Ejgjyk63vMqBDcCMXTHciFTsV2\ne+aReLvIvU4YmaBQQl3vCFj1qMPIkRsTby1Ff8hRDQG3kH0vefcVtcicsdU8kV2M\nee/xJ/c0cIHZWMw0HoRZPbo=\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://www.idmanagement.gov/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://x1.c.lencr.org/"
+    ],
+    "index": "https://letsencrypt.org/certificates/",
+    "link_base": "https://letsencrypt.org",
+    "link_re": "/certs/[A-Za-z0-9/_-]+\\.der",
+    "min_links": 10,
+    "type": "certs_index"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-13-X1",
+   "issuer_label": "ISRG Root X1",
+   "kind": "certset",
+   "label": "Let's Encrypt certificate authorities under ISRG Root X1",
+   "organisation": "Let's Encrypt",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\nTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh\ncmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4\nWhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu\nZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY\nMTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc\nh77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+\n0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U\nA5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW\nT8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH\nB5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC\nB5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv\nKBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn\nOlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn\njh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw\nqHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI\nrU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV\nHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq\nhkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL\nubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ\n3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK\nNFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5\nORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur\nTkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC\njNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc\noyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq\n4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA\nmRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d\nemyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/certificates/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://x2.c.lencr.org/"
+    ],
+    "index": "https://letsencrypt.org/certificates/",
+    "link_base": "https://letsencrypt.org",
+    "link_re": "/certs/[A-Za-z0-9/_-]+\\.der",
+    "min_links": 10,
+    "type": "certs_index"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-13-X2",
+   "issuer_label": "ISRG Root X2",
+   "kind": "certset",
+   "label": "Let's Encrypt certificate authorities under ISRG Root X2",
+   "organisation": "Let's Encrypt",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIICGzCCAaGgAwIBAgIQQdKd0XLq7qeAwSxs6S+HUjAKBggqhkjOPQQDAzBPMQsw\nCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2gg\nR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMjAeFw0yMDA5MDQwMDAwMDBaFw00\nMDA5MTcxNjAwMDBaME8xCzAJBgNVBAYTAlVTMSkwJwYDVQQKEyBJbnRlcm5ldCBT\nZWN1cml0eSBSZXNlYXJjaCBHcm91cDEVMBMGA1UEAxMMSVNSRyBSb290IFgyMHYw\nEAYHKoZIzj0CAQYFK4EEACIDYgAEzZvVn4CDCuwJSvMWSj5cz3es3mcFDR0HttwW\n+1qLFNvicWDEukWVEYmO6gbf9yoWHKS5xcUy4APgHoIYOIvXRdgKam7mAHf7AlF9\nItgKbppbd9/w+kHsOdx1ymgHDB/qo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T\nAQH/BAUwAwEB/zAdBgNVHQ4EFgQUfEKWrt5LSDv6kviejM9ti6lyN5UwCgYIKoZI\nzj0EAwMDaAAwZQIwe3lORlCEwkSHRhtFcP9Ymd70/aTSVaYgLXTWNLxBo1BfASdW\ntL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1\n/q4AaOeMSQ+2b1tbFfLn\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/certificates/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://ye.c.lencr.org/"
+    ],
+    "index": "https://letsencrypt.org/certificates/",
+    "link_base": "https://letsencrypt.org",
+    "link_re": "/certs/[A-Za-z0-9/_-]+\\.der",
+    "min_links": 10,
+    "type": "certs_index"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-13-YE",
+   "issuer_label": "Root YE",
+   "kind": "certset",
+   "label": "Let's Encrypt certificate authorities under Root YE",
+   "organisation": "Let's Encrypt",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIB2TCCAWCgAwIBAgIRAKQCa6LvbHwg1AR+XmWmk4AwCgYIKoZIzj0EAwMwLjEL\nMAkGA1UEBhMCVVMxDTALBgNVBAoTBElTUkcxEDAOBgNVBAMTB1Jvb3QgWUUwHhcN\nMjUwOTAzMDAwMDAwWhcNNDUwOTAyMjM1OTU5WjAuMQswCQYDVQQGEwJVUzENMAsG\nA1UEChMESVNSRzEQMA4GA1UEAxMHUm9vdCBZRTB2MBAGByqGSM49AgEGBSuBBAAi\nA2IABDwS/6vhrcVqcbBo+wgdI3fwn9x7DNJJOY/lTOti0vkwuRN87RhEhTH17E7X\nyFjWsPYhIPt/wzOqxTd2b+4ZJNy9ID04YywF9U5zasDVyGSNErVNtz8uSGh5izW8\n7j77GaNCMEAwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0O\nBBYEFKPIJlqOoUzQNWP8myPIOq5W809WMAoGCCqGSM49BAMDA2cAMGQCMHhMr8N9\nLdL1VQKs9BdV81r76eXRB6mtjuNjzk6/lBsPNToWLTDzGYgtQKO1jl63uAIwGV7m\nonyF377c+MM1oqVNs17sgu7F9YKZwgLmVbeOMDbKAXHtKMDLbiGllCcs8f47\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/certificates/"
+  },
+  {
+   "collect": {
+    "crl": [
+     "http://yr.c.lencr.org/"
+    ],
+    "index": "https://letsencrypt.org/certificates/",
+    "link_base": "https://letsencrypt.org",
+    "link_re": "/certs/[A-Za-z0-9/_-]+\\.der",
+    "min_links": 10,
+    "type": "certs_index"
+   },
+   "commitment": null,
+   "evidence_class": "target-signed",
+   "id": "K-13-YR",
+   "issuer_label": "Root YR",
+   "kind": "certset",
+   "label": "Let's Encrypt certificate authorities under Root YR",
+   "organisation": "Let's Encrypt",
+   "parser": {
+    "root_pem": "-----BEGIN CERTIFICATE-----\nMIIFKTCCAxGgAwIBAgIRAOxGNJNgz0sP+KmC2Tqpyj0wDQYJKoZIhvcNAQELBQAw\nLjELMAkGA1UEBhMCVVMxDTALBgNVBAoTBElTUkcxEDAOBgNVBAMTB1Jvb3QgWVIw\nHhcNMjUwOTAzMDAwMDAwWhcNNDUwOTAyMjM1OTU5WjAuMQswCQYDVQQGEwJVUzEN\nMAsGA1UEChMESVNSRzEQMA4GA1UEAxMHUm9vdCBZUjCCAiIwDQYJKoZIhvcNAQEB\nBQADggIPADCCAgoCggIBANvGJnN78CTJdWL3+eGfsLN5TrNBJs+VH9hRXqRbwxu9\nsGNiB0BD1fcOxbSUQCJIM1xE13Db+5Cw1w0s0EBYsvuIP/6joF0w8cuImbgR1OGg\nYbSQ4OpzI+DG8SGuTlcE873OCS+kh3srlo6vl43M5OJg4Aeo1sfHp6kTJDoIiFBN\nJAY+OKfX/FUvYKuhjT+no49lmqmupSBI5PkBQiqrEGtWU5uxU/cQWHGu8jSjFBzn\nZqvbNPLMXMLFxCb3WTfrJBXXjqvWG+v4bjzxjjeAtOlU7qarRDvNOyAuQYLln904\nM+faKx8hnLCpJ15ZqaEgcNlY+9MMWcC5yvL2A2j3l9+2buggZX+dOE91zYmIdawT\nvSZuVvlbRrAlLxIB6pwMBjneXCjYQ8+3BCCjssbSNpZU3hTcBDdhfAlEDlYr6pEa\ntnMdmDT5BqnKC92bd0EhM1fbLHioLccLCuievT8ZkPhZrq7Mii7gNXAcUEAR8+lz\nYal+9zTg7C5DALyVOeG/CqfRAMn1KSHCR0NSA6P8tn/mGRlnCct5rtVCLnVySVpU\n6H1qGg3DgTOuskf8eahTMiYbI5ezPJmO5ertalskQ1utp74+eDy92PI4ftHKTbq9\nIWhH4YZKh3WnJEIt+oQvlYZbY8tpEroKrFB6PFGzrJIDRyts4HqvuH52RFj2zv/B\nAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1Ud\nDgQWBBTe51tg0CJtQCh9Pw0B/qS1UrRRlDANBgkqhkiG9w0BAQsFAAOCAgEAWHnf\n713Bdkq7t5yN2dNIgQakUb94X9WuyhMEHHkgx4oDpSUlnG0w4g94MoqaEUE31ZjR\nLU7L5LD1g9ujFHTQu8AD215AHMVQFbm6j8hQxdXHAzDajFNQnOlDJrLjzIx176oy\nAjvUtejZx2NNmdb5fd0WGVGsCdoAJ3N8ozo7ajE8t6vfxStZb4BQ9WYJGHUDrv2N\ni5tJF6CNiPnlzs3BUfECRbE4JSk+jvy8+VoGiFE8qsH/j78x2fjgQhAQFV7P7Zxy\ndBTZ1wEkNpZNW2qnaK1SKBLa+xf6E06YRIq5uaI+HWH8SY1y5VbRgzq40EKg3yxP\n06fz+uYAUIFJoLNfhwRCc3Q6pQVuMX3yAjHAes4gk4moGcLQ5p7HAh39yeylZc1J\n41sx/jKwLIkPE6Rr1Nf4pxdsxf9SA4yOEiAkDgq04DVxn8hgYFdUtBCuiuVC2heA\nEiqVEa+8QZjuw8Gj0EbHXcRd1nInvGqRS1o9Is7YBdQN57X1AYveGBNNqjICSb7c\nawuw1EawTDrs13VUlJVEsbQ0/O/1aaV73mCdOQ8azqL2KTv1Ewu1xbquE2S+kdQU\nTo9TUwat3wUA6cwXh1EfpS/3fJ0aGah5hdpRyoCLDlsSn8tkrjMfFFX0viC+GxHc\nsI1ANRYvqSFC2X1VRZfDg+wD6E21BccmifG4yWc=\n-----END CERTIFICATE-----\n"
+   },
+   "role": "issuing certificates",
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/certificates/"
+  },
+  {
+   "collect": {
+    "expect_jwks_uri": "https://www.googleapis.com/oauth2/v3/certs",
+    "extra": {
+     "discovery": "https://accounts.google.com/.well-known/openid-configuration"
+    },
+    "resources": {
+     "jwks": "https://www.googleapis.com/oauth2/v3/certs"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-03",
+   "kind": "jwks",
+   "label": "Google sign-in key list",
+   "organisation": "Google",
+   "role": "signing login tokens",
+   "self_operated": true,
+   "source_url": "https://www.googleapis.com/oauth2/v3/certs"
+  },
+  {
+   "collect": {
+    "expect_jwks_uri": "https://secure.login.gov/api/openid_connect/certs",
+    "extra": {
+     "discovery": "https://secure.login.gov/.well-known/openid-configuration"
+    },
+    "resources": {
+     "jwks": "https://secure.login.gov/api/openid_connect/certs"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-07",
+   "kind": "jwks",
+   "label": "login.gov sign-in key list",
+   "organisation": "login.gov",
+   "role": "signing login tokens",
+   "self_operated": true,
+   "source_url": "https://secure.login.gov/api/openid_connect/certs"
+  },
+  {
+   "collect": {
+    "expect_jwks_uri": "https://auth.openai.com/.well-known/jwks.json",
+    "extra": {
+     "discovery": "https://auth.openai.com/.well-known/openid-configuration"
+    },
+    "resources": {
+     "jwks": "https://auth.openai.com/.well-known/jwks.json"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-09",
+   "kind": "jwks",
+   "label": "OpenAI sign-in key list",
+   "organisation": "OpenAI",
+   "role": "signing login tokens",
+   "self_operated": true,
+   "source_url": "https://auth.openai.com/.well-known/jwks.json"
+  },
+  {
+   "collect": {
+    "resources": {
+     "jwks": "https://chatgpt.com/.well-known/http-message-signatures-directory"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-10",
+   "kind": "jwks",
+   "label": "OpenAI agent-signing key list",
+   "organisation": "OpenAI",
+   "role": "signing requests made by its agents",
+   "self_operated": true,
+   "source_url": "https://chatgpt.com/.well-known/http-message-signatures-directory"
+  },
+  {
+   "collect": {
+    "expect_jwks_uri": "https://login.microsoftonline.com/common/discovery/v2.0/keys",
+    "extra": {
+     "discovery": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"
+    },
+    "resources": {
+     "jwks": "https://login.microsoftonline.com/common/discovery/v2.0/keys"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-14",
+   "kind": "jwks",
+   "label": "Microsoft Entra sign-in key list",
+   "organisation": "Microsoft",
+   "role": "signing login tokens",
+   "self_operated": true,
+   "source_url": "https://login.microsoftonline.com/common/discovery/v2.0/keys"
+  },
+  {
+   "collect": {
+    "resources": {
+     "dnskey": "https://cloudflare-dns.com/dns-query?dns=AAABEAABAAAAAAABCmNsb3VkZmxhcmUDY29tAAAwAAEAACkE0AAAgAAAAA"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "target-signed",
+   "id": "K-08",
+   "kind": "dnskey",
+   "label": "Cloudflare shared DNS signing key",
+   "organisation": "Cloudflare",
+   "parser": {
+    "ds": [
+     {
+      "digest": "32996839a6d808afe3eb4a795a0e6a7a39a76fc52ff228b22b76f6d63826f2b9",
+      "digest_type": 2,
+      "key_tag": 2371
+     }
+    ],
+    "zone": "cloudflare.com."
+   },
+   "role": "signing DNS zones",
+   "self_operated": true,
+   "source_url": "https://dnsviz.net/d/cloudflare.com/dnssec/"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/cabforum/servercert/main/docs/BR.md"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-11",
+   "kind": "policy",
+   "label": "CA/Browser Forum Baseline Requirements section 6.1.5",
+   "organisation": "CA/Browser Forum",
+   "parser": {
+    "section_end": "### 6\\.1\\.6",
+    "section_start": "### 6\\.1\\.5 Key sizes",
+    "tokens": {
+     "ECDSA": [
+      "jose_kty",
+      "EC"
+     ],
+     "Ed25519": [
+      "jose_alg",
+      "Ed25519"
+     ],
+     "EdDSA": [
+      "jose_alg",
+      "Ed25519"
+     ],
+     "ML-DSA": [
+      "jose_kty",
+      "AKP"
+     ],
+     "RSA": [
+      "jose_kty",
+      "RSA"
+     ],
+     "SLH-DSA": [
+      "x509_oid",
+      "2.16.840.1.101.3.4.3.20"
+     ]
+    }
+   },
+   "role": "publicly trusted certificate keys",
+   "self_operated": true,
+   "source_url": "https://github.com/cabforum/servercert/blob/main/docs/BR.md"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0360.mediawiki"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-12",
+   "item": "BIP-360",
+   "kind": "status",
+   "label": "The Bitcoin improvement proposals repository",
+   "organisation": "Bitcoin",
+   "parser": {
+    "pattern": "^\\s*Status:\\s*(?P<s>\\w+)"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "certs": "https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/root_store.certs"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "K-15",
+   "kind": "rootstore",
+   "label": "Chrome root store",
+   "organisation": "Google Chrome",
+   "role": "trust anchors",
+   "self_operated": true,
+   "source_url": "https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://letsencrypt.org/feed.xml"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-LE",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "Let's Encrypt",
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/feed.xml"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://www.microsoft.com/en-us/security/blog/feed/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-MS",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "Microsoft",
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://www.microsoft.com/en-us/security/blog/feed/"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://blog.cloudflare.com/rss/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-CF",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "Cloudflare",
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://blog.cloudflare.com/rss/"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://www.nist.gov/news-events/news/rss.xml"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-NIST",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "NIST",
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://www.nist.gov/news-events/news/rss.xml"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-NCSC",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "UK NCSC",
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://blog.google/technology/safety-security/rss/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-GOOG",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "Google",
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://blog.google/technology/safety-security/rss/"
+  },
+  {
+   "collect": {
+    "pace": "feed",
+    "resources": {
+     "feed": "https://openai.com/news/rss.xml"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "F-OAI",
+   "kind": "feed",
+   "label": "official blog",
+   "organisation": "OpenAI",
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://openai.com/news/rss.xml"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-GOOG",
+   "kind": "document",
+   "label": "Google's post-quantum migration timeline",
+   "milestones": {
+    "D-GOOG-1": "migration to post-quantum cryptography"
+   },
+   "organisation": "Google",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-GOOG-1": "introducing a (?P<d>[A-Za-z0-9 /-]{4,20}) timeline to secure the quantum era"
+    },
+    "min_chars": 2000,
+    "must_contain": "post-quantum cryptography"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-GCLOUD",
+   "kind": "document",
+   "label": "Google Cloud's post-quantum roadmap",
+   "milestones": {
+    "D-GOOG-2": "signatures and attestations (integrity and non-repudiation)",
+    "D-GOOG-3": "Google Trust Services Merkle Tree Certificates",
+    "D-GOOG-4": "Cloud IAM",
+    "D-GOOG-5": "Private CA (Certificate Authority Service)",
+    "D-GOOG-6": "post-quantum certificates across Google Cloud products and infrastructure"
+   },
+   "organisation": "Google Cloud",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-GOOG-2": "Integrity and non-repudiation \\((?P<d>[^)]{4,25})\\)",
+     "D-GOOG-3": "Google Trust Service: Merkle Tree Certificates \\[(?P<d>[^\\]]{4,25})\\]",
+     "D-GOOG-4": "Cloud IAM \\[(?P<d>[^\\]]{4,25})\\]",
+     "D-GOOG-5": "Private CA \\(Certificate Authority Service\\) \\[(?P<d>[^\\]]{4,25})\\]",
+     "D-GOOG-6": "Roll out of PQC certificates across Google Cloud products and infrastructure \\[(?P<d>[^\\]]{4,25})\\]"
+    },
+    "min_chars": 2000,
+    "must_contain": "Integrity and non-repudiation"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-CHROME",
+   "kind": "document",
+   "label": "Chrome's plan for quantum-resistant certificates",
+   "milestones": {
+    "D-CHROME-1": "Phase 2 (public Merkle Tree Certificates bootstrapped)",
+    "D-CHROME-2": "Phase 3 (new quantum-resistant root store)"
+   },
+   "organisation": "Google Chrome",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-CHROME-1": "Phase 2 \\((?P<d>[^)]{4,25})\\)",
+     "D-CHROME-2": "Phase 3 \\((?P<d>[^)]{4,25})\\)"
+    },
+    "min_chars": 2000,
+    "must_contain": "Merkle Tree Certificates"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-MSFT",
+   "kind": "document",
+   "label": "Microsoft's quantum-safe programme timeline",
+   "milestones": {
+    "D-MSFT-1": "transition of products and services to post-quantum cryptography"
+   },
+   "organisation": "Microsoft",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-MSFT-1": "transition products and services to PQC by (?P<d>[^.,;]{4,25})"
+    },
+    "min_chars": 2000,
+    "must_contain": "Quantum Safe Program"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://blog.cloudflare.com/post-quantum-roadmap/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-CF",
+   "kind": "document",
+   "label": "Cloudflare's post-quantum roadmap",
+   "milestones": {
+    "D-CF-1": "post-quantum authentication to origin servers",
+    "D-CF-2": "post-quantum authentication for visitor connections (Merkle Tree Certificates)",
+    "D-CF-3": "Cloudflare One SASE suite fully post-quantum",
+    "D-CF-4": "fully post-quantum including authentication"
+   },
+   "organisation": "Cloudflare",
+   "parser": {
+    "alt_text": true,
+    "anchors": {
+     "D-CF-1": "(?P<d>[A-Za-z0-9 /-]{4,20}): PQ authentication \\(ML-DSA\\) support for Cloudflare",
+     "D-CF-2": "(?P<d>[A-Za-z0-9 /-]{4,20}): PQ authentication support for visitor",
+     "D-CF-3": "(?P<d>[A-Za-z0-9 /-]{4,20}): Cloudflare One SASE suite adds PQ authentication",
+     "D-CF-4": "authentication for our entire product suite by (?P<d>[^.,;]{4,25})"
+    },
+    "min_chars": 2000,
+    "must_contain": "post-quantum"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://blog.cloudflare.com/post-quantum-roadmap/"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://letsencrypt.org/2026/06/03/pq-certs.html"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-LE",
+   "kind": "document",
+   "label": "Let's Encrypt's post-quantum certificate plan",
+   "milestones": {
+    "D-LE-1": "staging environment issuing Merkle Tree Certificates",
+    "D-LE-2": "production-ready environment"
+   },
+   "organisation": "Let's Encrypt",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-LE-1": "targeting (?P<d>[^,.;]{4,25}?) for a staging environment that issues MTCs",
+     "D-LE-2": "and (?P<d>[^,.;]{4,25}?) for a production-ready environment"
+    },
+    "min_chars": 2000,
+    "must_contain": "Merkle Tree Certificates"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://letsencrypt.org/2026/06/03/pq-certs.html"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "D-NCSC",
+   "kind": "document",
+   "label": "NCSC post-quantum migration timelines",
+   "milestones": {
+    "D-NCSC-1": "discovery and assessment complete",
+    "D-NCSC-2": "highest-priority migration complete",
+    "D-NCSC-3": "migration complete"
+   },
+   "organisation": "UK NCSC",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-NCSC-1": "(?P<d>[A-Za-z0-9 /-]{4,20}) Complete the discovery and assessment phase",
+     "D-NCSC-2": "(?P<d>[A-Za-z0-9 /-]{4,20}) Complete your highest priority migration activities",
+     "D-NCSC-3": "(?P<d>[A-Za-z0-9 /-]{4,20}) Complete your migration to PQC"
+    },
+    "min_chars": 2000,
+    "must_contain": "post-quantum cryptography"
+   },
+   "role": null,
+   "self_operated": true,
+   "source_url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+  }
+ ]
+}

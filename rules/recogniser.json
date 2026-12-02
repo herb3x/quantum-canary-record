@@ -1,0 +1,477 @@
+{
+ "version": "1.0.0",
+ "built": "2026-11-30",
+ "scope_note": "classical = broken by Shor's algorithm (RSA, ECDSA, EdDSA, DSA, national EC schemes). Schnorr/secp256k1 and BLS12-381 are classical but appear in no watched registry at launch. hybrid: no composite signature identifier is present in any registry snapshot used here, so the hybrid family is empty at v1 and any composite identifier is 'unknown'.",
+ "sources": {
+  "x509_oid": {
+   "file": "evidence/p2/openssl_objects.txt",
+   "sha256": "146347affc4e91916d7bb31585aa1f52a7c788f8150991da4e9f8ceaa0c30f6c",
+   "origin": "openssl/openssl master crypto/objects/objects.txt (NIST CSOR sigAlgs arc)"
+  },
+  "jose": "IANA JSON Web Signature and Encryption Algorithms, read 2026-11-30 via fetch tool (not raw bytes)",
+  "dnssec": "IANA DNS Security Algorithm Numbers, read 2026-11-30 via fetch tool (not raw bytes)",
+  "tls_signaturescheme": "IANA TLS SignatureScheme, read 2026-11-30 via fetch tool; cross-checked for ML-DSA code points against google/boringssl ssl.h"
+ },
+ "x509_oid": {
+  "1.2.840.10040.4.1": {
+   "name": "DSA",
+   "family": "classical"
+  },
+  "1.2.840.10045.2.1": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "1.2.840.113549.1.1.1": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "1.2.840.113549.1.1.10": {
+   "name": "RSA-PSS",
+   "family": "classical"
+  },
+  "1.2.840.113549.1.9.16.3.17": {
+   "name": "HSS-LMS",
+   "family": "pq"
+  },
+  "1.3.101.112": {
+   "name": "Ed25519",
+   "family": "classical"
+  },
+  "1.3.101.113": {
+   "name": "Ed448",
+   "family": "classical"
+  },
+  "2.16.840.1.101.3.4.3.17": {
+   "name": "ML-DSA-44",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.18": {
+   "name": "ML-DSA-65",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.19": {
+   "name": "ML-DSA-87",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.20": {
+   "name": "SLH-DSA-SHA2-128s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.21": {
+   "name": "SLH-DSA-SHA2-128f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.22": {
+   "name": "SLH-DSA-SHA2-192s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.23": {
+   "name": "SLH-DSA-SHA2-192f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.24": {
+   "name": "SLH-DSA-SHA2-256s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.25": {
+   "name": "SLH-DSA-SHA2-256f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.26": {
+   "name": "SLH-DSA-SHAKE-128s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.27": {
+   "name": "SLH-DSA-SHAKE-128f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.28": {
+   "name": "SLH-DSA-SHAKE-192s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.29": {
+   "name": "SLH-DSA-SHAKE-192f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.30": {
+   "name": "SLH-DSA-SHAKE-256s",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.31": {
+   "name": "SLH-DSA-SHAKE-256f",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.32": {
+   "name": "HASH-ML-DSA-44-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.33": {
+   "name": "HASH-ML-DSA-65-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.34": {
+   "name": "HASH-ML-DSA-87-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.35": {
+   "name": "SLH-DSA-SHA2-128s-WITH-SHA256",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.36": {
+   "name": "SLH-DSA-SHA2-128f-WITH-SHA256",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.37": {
+   "name": "SLH-DSA-SHA2-192s-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.38": {
+   "name": "SLH-DSA-SHA2-192f-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.39": {
+   "name": "SLH-DSA-SHA2-256s-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.40": {
+   "name": "SLH-DSA-SHA2-256f-WITH-SHA512",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.41": {
+   "name": "SLH-DSA-SHAKE-128s-WITH-SHAKE128",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.42": {
+   "name": "SLH-DSA-SHAKE-128f-WITH-SHAKE128",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.43": {
+   "name": "SLH-DSA-SHAKE-192s-WITH-SHAKE256",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.44": {
+   "name": "SLH-DSA-SHAKE-192f-WITH-SHAKE256",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.45": {
+   "name": "SLH-DSA-SHAKE-256s-WITH-SHAKE256",
+   "family": "pq"
+  },
+  "2.16.840.1.101.3.4.3.46": {
+   "name": "SLH-DSA-SHAKE-256f-WITH-SHAKE256",
+   "family": "pq"
+  }
+ },
+ "jose_alg": {
+  "RS256": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "RS384": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "RS512": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "PS256": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "PS384": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "PS512": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "ES256": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "ES384": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "ES512": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "ES256K": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "EdDSA": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "Ed25519": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "Ed448": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "ML-DSA-44": {
+   "name": "ML-DSA-44",
+   "family": "pq"
+  },
+  "ML-DSA-65": {
+   "name": "ML-DSA-65",
+   "family": "pq"
+  },
+  "ML-DSA-87": {
+   "name": "ML-DSA-87",
+   "family": "pq"
+  },
+  "HS256": {
+   "name": "HMAC",
+   "family": "not_public_key"
+  },
+  "HS384": {
+   "name": "HMAC",
+   "family": "not_public_key"
+  },
+  "HS512": {
+   "name": "HMAC",
+   "family": "not_public_key"
+  }
+ },
+ "jose_kty": {
+  "RSA": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "EC": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "OKP": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "AKP": {
+   "name": "ML-DSA",
+   "family": "pq"
+  }
+ },
+ "dnssec_alg": {
+  "1": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "3": {
+   "name": "DSA",
+   "family": "classical"
+  },
+  "5": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "6": {
+   "name": "DSA",
+   "family": "classical"
+  },
+  "7": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "8": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "10": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "12": {
+   "name": "GOST",
+   "family": "classical"
+  },
+  "13": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "14": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "15": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "16": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "17": {
+   "name": "SM2",
+   "family": "classical"
+  },
+  "18": {
+   "name": "ML-DSA-44",
+   "family": "pq"
+  },
+  "23": {
+   "name": "GOST",
+   "family": "classical"
+  }
+ },
+ "tls_signaturescheme": {
+  "0x0201": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0401": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0420": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0501": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0520": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0601": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0620": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0804": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0805": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0806": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0809": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x080A": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x080B": {
+   "name": "RSA",
+   "family": "classical"
+  },
+  "0x0203": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x0403": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x0503": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x0603": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x081A": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x081B": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x081C": {
+   "name": "ECDSA",
+   "family": "classical"
+  },
+  "0x0807": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "0x0808": {
+   "name": "EdDSA",
+   "family": "classical"
+  },
+  "0x0708": {
+   "name": "SM2",
+   "family": "classical"
+  },
+  "0x0904": {
+   "name": "ML-DSA",
+   "family": "pq"
+  },
+  "0x0905": {
+   "name": "ML-DSA",
+   "family": "pq"
+  },
+  "0x0906": {
+   "name": "ML-DSA",
+   "family": "pq"
+  },
+  "0x0911": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0912": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0913": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0914": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0915": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0916": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0917": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0918": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x0919": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x091A": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x091B": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  },
+  "0x091C": {
+   "name": "SLH-DSA",
+   "family": "pq"
+  }
+ }
+}
