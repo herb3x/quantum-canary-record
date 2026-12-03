@@ -2101,3 +2101,48 @@
 {"sha256":{"jwks":"4fc9a8a1c1061999953b14f92acfd14604df6dc1ccb81e85900fa4e62df5f2ca"},"state":"677500d98885f73f10bb8ae3cdf1006bf205ec1f1a4115aa68f14df9c9c08f36","t":"2026-12-03T15:21:19Z","target":"K-10","vantage":0}
 {"sha256":{"jwks":"71efad023a429b598e5f1c0b39a1d82f386ad17bca4a69d37d42d6399d687816"},"state":"677500d98885f73f10bb8ae3cdf1006bf205ec1f1a4115aa68f14df9c9c08f36","t":"2026-12-03T15:21:19Z","target":"K-10","vantage":1}
 {"outage":"no fresh answer from chatgpt.com","t":"2026-12-03T15:21:19Z","target":"K-10","vantage":2}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"c0c58a28ddbb1fd31de0e96b33ffcd7a0e0f7c7ee750e8869c44fbb4c86be834"},"state":"5ae7db9bb14e702b288c4e129a2610116aa477459ab68a572f9fdb8b49d9ee57","t":"2026-12-03T15:21:19Z","target":"K-14","vantage":0}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"1ecd4fcb94dddfddd4eb405ad8634aa8e400c2f4f5f86efe624eeba3d0317a53"},"state":"3f5a4f302859936cd4a636005540fe9c5900c4586e990fca124a24520f1dd43a","t":"2026-12-03T15:21:19Z","target":"K-14","vantage":1}
+{"outage":"no fresh answer from login.microsoftonline.com","t":"2026-12-03T15:21:19Z","target":"K-14","vantage":2}
+{"sha256":{"dnskey":"4fe3c88b09b9ee6f0d780637da9cc83a64d48bf87d892950a282fcf4409bbba8"},"state":"140dbb279464ed54f0f4ac36001e0ad70033028ef588c037c8ccc9a24f8b6aa4","t":"2026-12-03T15:21:20Z","target":"K-08","vantage":0}
+{"sha256":{"dnskey":"982d8f144ea7556cf81c2a78c739a0551dab044747f1bab239b71ea1424f66e5"},"state":"140dbb279464ed54f0f4ac36001e0ad70033028ef588c037c8ccc9a24f8b6aa4","t":"2026-12-03T15:21:20Z","target":"K-08","vantage":1}
+{"outage":"no fresh answer from cloudflare-dns.com","t":"2026-12-03T15:21:20Z","target":"K-08","vantage":2}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T15:21:22Z","target":"K-11","vantage":0}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T15:21:22Z","target":"K-11","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:22Z","target":"K-11","vantage":2}
+{"sha256":{"doc":"d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd"},"state":"8e2e88e4c3cbc0bc8ce74fe2ae031ad519fcc25e9bddf73e0cf71e3948277d40","t":"2026-12-03T15:21:23Z","target":"K-12","vantage":0}
+{"sha256":{"doc":"d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd"},"state":"8e2e88e4c3cbc0bc8ce74fe2ae031ad519fcc25e9bddf73e0cf71e3948277d40","t":"2026-12-03T15:21:23Z","target":"K-12","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:23Z","target":"K-12","vantage":2}
+{"sha256":{"certs":"88fdf305210c64f1946e650175017f6f6bfd2df94c275ecb4568dc37dca8dd81"},"state":"918e855f2dfba8c4af0f6608cc42482a49019c77cf22d5e35eb7bd66a236d921","t":"2026-12-03T15:21:23Z","target":"K-15","vantage":0}
+{"sha256":{"certs":"88fdf305210c64f1946e650175017f6f6bfd2df94c275ecb4568dc37dca8dd81"},"state":"918e855f2dfba8c4af0f6608cc42482a49019c77cf22d5e35eb7bd66a236d921","t":"2026-12-03T15:21:23Z","target":"K-15","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:23Z","target":"K-15","vantage":2}
+{"sha256":{"feed":"a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c"},"state":"6f970ffbe7043b0344011a90020e95616791264509ad3ca8bfa11310031790eb","t":"2026-12-03T15:21:23Z","target":"F-LE","vantage":0}
+{"sha256":{"feed":"a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c"},"state":"6f970ffbe7043b0344011a90020e95616791264509ad3ca8bfa11310031790eb","t":"2026-12-03T15:21:23Z","target":"F-LE","vantage":1}
+{"outage":"no fresh answer from letsencrypt.org","t":"2026-12-03T15:21:23Z","target":"F-LE","vantage":2}
+{"sha256":{"feed":"ea973569d033e367bd8e37e3d652059d48e1b88954702f89988bfef0a537a9b1"},"state":"9271b2d122ba569f352b972bd5baa8904ed3f486e5b4049acc9963374fe1b182","t":"2026-12-03T15:21:24Z","target":"F-MS","vantage":0}
+{"sha256":{"feed":"ddb7c43230b9da973356d437d2d8b355db669f98be200186cde2c51128996179"},"state":"9271b2d122ba569f352b972bd5baa8904ed3f486e5b4049acc9963374fe1b182","t":"2026-12-03T15:21:24Z","target":"F-MS","vantage":1}
+{"outage":"no fresh answer from www.microsoft.com","t":"2026-12-03T15:21:24Z","target":"F-MS","vantage":2}
+{"sha256":{"feed":"e28aed4ddbf6c9932eca78e170fae930dab0c77b37d106936245c68daab34bb7"},"state":"5e0e2f40a476993b25431feee0aa670b26e682e3ed21a03f6d7ccf5e80086bdd","t":"2026-12-03T15:21:24Z","target":"F-CF","vantage":0}
+{"sha256":{"feed":"58dceee18a28278b1b4bdfc59ee1515bd381dce245fc42133b36fe5e43e6acfb"},"state":"5e0e2f40a476993b25431feee0aa670b26e682e3ed21a03f6d7ccf5e80086bdd","t":"2026-12-03T15:21:24Z","target":"F-CF","vantage":1}
+{"outage":"no fresh answer from blog.cloudflare.com","t":"2026-12-03T15:21:24Z","target":"F-CF","vantage":2}
+{"sha256":{"feed":"12739554ba3096de37ef66f419bf99c35e5bab4f56cba210739c75db6ea4c107"},"state":"4e9995c47e8476b56ebb932b4c608131b424853e7d9e171a9e4b2b187747f17e","t":"2026-12-03T15:21:25Z","target":"F-NIST","vantage":0}
+{"sha256":{"feed":"12739554ba3096de37ef66f419bf99c35e5bab4f56cba210739c75db6ea4c107"},"state":"4e9995c47e8476b56ebb932b4c608131b424853e7d9e171a9e4b2b187747f17e","t":"2026-12-03T15:21:25Z","target":"F-NIST","vantage":1}
+{"outage":"no fresh answer from www.nist.gov","t":"2026-12-03T15:21:25Z","target":"F-NIST","vantage":2}
+{"sha256":{"feed":"6335d86f38c863c4498e890a03ac8bd89fb1ae149aeb858d66cf411e24d0e819"},"state":"6d79800ec85ab0e6eca47ea6e456f417d74d80d233b718873730af93ade2a2a8","t":"2026-12-03T15:21:25Z","target":"F-NCSC","vantage":0}
+{"sha256":{"feed":"6335d86f38c863c4498e890a03ac8bd89fb1ae149aeb858d66cf411e24d0e819"},"state":"6d79800ec85ab0e6eca47ea6e456f417d74d80d233b718873730af93ade2a2a8","t":"2026-12-03T15:21:25Z","target":"F-NCSC","vantage":1}
+{"outage":"no fresh answer from www.ncsc.gov.uk","t":"2026-12-03T15:21:25Z","target":"F-NCSC","vantage":2}
+{"sha256":{"feed":"b1f7371933049b8b23e1ea9bddbd182af3eee54f14a69cc77d06127017680012"},"state":"0a387d24c07a56dd74883bf36c8b7c714e02f3ffa56cd1312c5592374e2efd00","t":"2026-12-03T15:21:25Z","target":"F-GOOG","vantage":0}
+{"sha256":{"feed":"b1f7371933049b8b23e1ea9bddbd182af3eee54f14a69cc77d06127017680012"},"state":"0a387d24c07a56dd74883bf36c8b7c714e02f3ffa56cd1312c5592374e2efd00","t":"2026-12-03T15:21:25Z","target":"F-GOOG","vantage":1}
+{"outage":"no fresh answer from blog.google","t":"2026-12-03T15:21:25Z","target":"F-GOOG","vantage":2}
+{"sha256":{"feed":"1dc730ae12b5ad9b9ea8e4497654f1e3823f60baa9391ff61ff56a6b49fbdb8a"},"state":"405a93dfe3bb05daa00557b82922d656cf8548a9c114a45976b2b3bbd8817fc7","t":"2026-12-03T15:21:26Z","target":"F-OAI","vantage":0}
+{"sha256":{"feed":"117d9b01ac0bcb1c5def426012a8adfc57ce13785fd7e77375f8337fa9ee6667"},"state":"405a93dfe3bb05daa00557b82922d656cf8548a9c114a45976b2b3bbd8817fc7","t":"2026-12-03T15:21:26Z","target":"F-OAI","vantage":1}
+{"outage":"no fresh answer from openai.com","t":"2026-12-03T15:21:26Z","target":"F-OAI","vantage":2}
+{"sha256":{"doc":"4bca9dd0ebdf4198e664acc1af1a8659203001a07926e223482248516ea9dc5c"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T15:21:26Z","target":"D-GOOG","vantage":0}
+{"sha256":{"doc":"4bca9dd0ebdf4198e664acc1af1a8659203001a07926e223482248516ea9dc5c"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T15:21:26Z","target":"D-GOOG","vantage":1}
+{"outage":"no fresh answer from blog.google","t":"2026-12-03T15:21:26Z","target":"D-GOOG","vantage":2}
+{"sha256":{"doc":"88ed2727be00643de592f13741be4c4dd32afb3b6e91f948478cba582d2e8772"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T15:21:26Z","target":"D-GCLOUD","vantage":0}
+{"sha256":{"doc":"b2eca37d0ab5549a521f4f7b46a88755499d5c2d67f9b01a68c49a913c91ef32"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T15:21:26Z","target":"D-GCLOUD","vantage":1}
+{"outage":"no fresh answer from cloud.google.com","t":"2026-12-03T15:21:26Z","target":"D-GCLOUD","vantage":2}
+{"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":1}
+{"outage":"no fresh answer from security.googleblog.com","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":2}
