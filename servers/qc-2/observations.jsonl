@@ -142164,3 +142164,6 @@
 {"outage":"server not heard","t":"2026-12-03T14:15:17Z","target":"K-02-R3","vantage":0}
 {"sha256":{"bundle":"f16ae8e0b43c2c3352dd7e6af3a9cf5e9d3b56ca0937f3e30cf088d80f904c3d","crl":"f8348d8dc5a10ec590917ca3e57233c193577b7a0e42368ed73a8b865ff4f193"},"state":"7381e3e7f93f48abb73ff73e21632fe5153eceda25510cfe7477f72175d69b34","t":"2026-12-03T14:15:17Z","target":"K-02-R3","vantage":1}
 {"outage":"server not heard","t":"2026-12-03T14:15:17Z","target":"K-02-R3","vantage":2}
+{"outage":"server not heard","t":"2026-12-03T14:15:17Z","target":"K-02-R4","vantage":0}
+{"sha256":{"bundle":"31e2333d6e6614a3d6b589372afc7d60dbcc8397f84eee74ca76e368d2e2c862","crl":"39c727d70b8bdf5fc324233d0823555eb66ce846119609a22d1cebedbc3cf80c"},"state":"997c82d56c1a029344b91fe5b3752a3e7052242f79f54d1f968f6ca047e479df","t":"2026-12-03T14:15:17Z","target":"K-02-R4","vantage":1}
+{"outage":"server not heard","t":"2026-12-03T14:15:17Z","target":"K-02-R4","vantage":2}
