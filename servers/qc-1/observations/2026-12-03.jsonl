@@ -2410,3 +2410,27 @@
 {"sha256":{"discovery":"681dfdbea26a4c81b2478737c867ee4d10682988a4c57b2997216cab905d0b20","jwks":"bd242e2308b23260e47fb4921fabe5b3f910cc93a3f47b3a5429f4dafac97c9a"},"state":"01befbc6b9c416e0883053f959f992653f7f6e79a3986c18855cec95406812c7","t":"2026-12-03T15:34:59Z","target":"K-07","vantage":0}
 {"sha256":{"discovery":"681dfdbea26a4c81b2478737c867ee4d10682988a4c57b2997216cab905d0b20","jwks":"bd242e2308b23260e47fb4921fabe5b3f910cc93a3f47b3a5429f4dafac97c9a"},"state":"01befbc6b9c416e0883053f959f992653f7f6e79a3986c18855cec95406812c7","t":"2026-12-03T15:34:59Z","target":"K-07","vantage":1}
 {"outage":"no fresh answer from secure.login.gov","t":"2026-12-03T15:34:59Z","target":"K-07","vantage":2}
+{"sha256":{"discovery":"bc865039c089c73158b6f9eb6ccb7c8f7b8dc3c143b8a61121fc27def34a5973","jwks":"a462267c0d8009ca43a009370c88d31c585eb956f8282b1d6a534af939a0b321"},"state":"14c59d010b9ee49ebaec2ad0833942820e9e89a6656747438fe66e86e7708b67","t":"2026-12-03T15:35:00Z","target":"K-09","vantage":0}
+{"sha256":{"discovery":"bc865039c089c73158b6f9eb6ccb7c8f7b8dc3c143b8a61121fc27def34a5973","jwks":"a462267c0d8009ca43a009370c88d31c585eb956f8282b1d6a534af939a0b321"},"state":"14c59d010b9ee49ebaec2ad0833942820e9e89a6656747438fe66e86e7708b67","t":"2026-12-03T15:35:00Z","target":"K-09","vantage":1}
+{"outage":"no fresh answer from auth.openai.com","t":"2026-12-03T15:35:00Z","target":"K-09","vantage":2}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"c0c58a28ddbb1fd31de0e96b33ffcd7a0e0f7c7ee750e8869c44fbb4c86be834"},"state":"5ae7db9bb14e702b288c4e129a2610116aa477459ab68a572f9fdb8b49d9ee57","t":"2026-12-03T15:35:01Z","target":"K-14","vantage":0}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"1ecd4fcb94dddfddd4eb405ad8634aa8e400c2f4f5f86efe624eeba3d0317a53"},"state":"3f5a4f302859936cd4a636005540fe9c5900c4586e990fca124a24520f1dd43a","t":"2026-12-03T15:35:01Z","target":"K-14","vantage":1}
+{"outage":"no fresh answer from login.microsoftonline.com","t":"2026-12-03T15:35:01Z","target":"K-14","vantage":2}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T15:35:02Z","target":"K-11","vantage":0}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T15:35:02Z","target":"K-11","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:35:02Z","target":"K-11","vantage":2}
+{"sha256":{"feed":"ea973569d033e367bd8e37e3d652059d48e1b88954702f89988bfef0a537a9b1"},"state":"9271b2d122ba569f352b972bd5baa8904ed3f486e5b4049acc9963374fe1b182","t":"2026-12-03T15:35:03Z","target":"F-MS","vantage":0}
+{"sha256":{"feed":"ddb7c43230b9da973356d437d2d8b355db669f98be200186cde2c51128996179"},"state":"9271b2d122ba569f352b972bd5baa8904ed3f486e5b4049acc9963374fe1b182","t":"2026-12-03T15:35:03Z","target":"F-MS","vantage":1}
+{"outage":"no fresh answer from www.microsoft.com","t":"2026-12-03T15:35:03Z","target":"F-MS","vantage":2}
+{"sha256":{"feed":"1dc730ae12b5ad9b9ea8e4497654f1e3823f60baa9391ff61ff56a6b49fbdb8a"},"state":"405a93dfe3bb05daa00557b82922d656cf8548a9c114a45976b2b3bbd8817fc7","t":"2026-12-03T15:35:04Z","target":"F-OAI","vantage":0}
+{"sha256":{"feed":"117d9b01ac0bcb1c5def426012a8adfc57ce13785fd7e77375f8337fa9ee6667"},"state":"405a93dfe3bb05daa00557b82922d656cf8548a9c114a45976b2b3bbd8817fc7","t":"2026-12-03T15:35:04Z","target":"F-OAI","vantage":1}
+{"outage":"no fresh answer from openai.com","t":"2026-12-03T15:35:04Z","target":"F-OAI","vantage":2}
+{"sha256":{"doc":"4bca9dd0ebdf4198e664acc1af1a8659203001a07926e223482248516ea9dc5c"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T15:35:05Z","target":"D-GOOG","vantage":0}
+{"sha256":{"doc":"4bca9dd0ebdf4198e664acc1af1a8659203001a07926e223482248516ea9dc5c"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T15:35:05Z","target":"D-GOOG","vantage":1}
+{"outage":"no fresh answer from blog.google","t":"2026-12-03T15:35:05Z","target":"D-GOOG","vantage":2}
+{"sha256":{"doc":"88ed2727be00643de592f13741be4c4dd32afb3b6e91f948478cba582d2e8772"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T15:35:06Z","target":"D-GCLOUD","vantage":0}
+{"sha256":{"doc":"b2eca37d0ab5549a521f4f7b46a88755499d5c2d67f9b01a68c49a913c91ef32"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T15:35:06Z","target":"D-GCLOUD","vantage":1}
+{"outage":"no fresh answer from cloud.google.com","t":"2026-12-03T15:35:06Z","target":"D-GCLOUD","vantage":2}
+{"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:35:08Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:35:08Z","target":"D-CHROME","vantage":1}
+{"outage":"no fresh answer from security.googleblog.com","t":"2026-12-03T15:35:08Z","target":"D-CHROME","vantage":2}
