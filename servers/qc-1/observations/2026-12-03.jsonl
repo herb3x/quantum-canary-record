@@ -2377,3 +2377,6 @@
 {"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:24:19Z","target":"N-NSA","vantage":0}
 {"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:24:19Z","target":"N-NSA","vantage":1}
 {"sha256":{"feed":"eec992bb34cd564348622ad284e47a23cfbac708922330148fae8314a8b6006f"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:24:19Z","target":"N-NSA","vantage":2}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"bc029031e10427d2a4abdb921822ee4613d5c9c10ade4b43993c9a56ced8770c"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T15:34:13Z","target":"K-03","vantage":0}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"e3e38873934a441d8b957f782637a62c660ce077fed42215cf0eecd3b767dee1"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T15:34:13Z","target":"K-03","vantage":1}
+{"outage":"no fresh answer from accounts.google.com","t":"2026-12-03T15:34:13Z","target":"K-03","vantage":2}
