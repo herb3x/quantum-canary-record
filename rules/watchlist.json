@@ -628,7 +628,7 @@
    "kind": "feed",
    "label": "official blog",
    "organisation": "Let's Encrypt",
-   "publish": true,
+   "publish": false,
    "role": null,
    "self_operated": true,
    "source_url": "https://letsencrypt.org/feed.xml"
@@ -646,7 +646,7 @@
    "kind": "feed",
    "label": "official blog",
    "organisation": "Microsoft",
-   "publish": true,
+   "publish": false,
    "role": null,
    "self_operated": true,
    "source_url": "https://www.microsoft.com/en-us/security/blog/feed/"
