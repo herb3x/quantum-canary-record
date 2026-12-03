@@ -49,7 +49,160 @@ def sentence(code, d):
         return '%s published a post titled "%s". Watch-list terms in it: %s.' % (d["organisation"], d["title"], ", ".join(d["terms"]))
     raise KeyError(code)
 
+_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+_YEAR = __import__("re").compile(r"^20\d\d$")
+_MARK = __import__("re").compile(r"-s\d+$")
+_CN = __import__("re").compile(r"(?:^|,)\s*CN=([^,]+)")
+
+def _pq(name):
+    return name + " (post-quantum)"
+
+def _old(group):
+    return group + " (not quantum-safe)"
+
+def _list(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+def _tagged(names):
+    """Names left after a change: post-quantum algorithm names or classical groups, each tagged."""
+    return _list([_old(n) if n in ("RSA", "elliptic-curve", "DSA") else _pq(n) for n in names])
+
+def _pos(name):
+    return name + ("'" if name.endswith("s") else "'s")
+
+def _pl(noun):
+    """Plural of a key noun, keeping any 'under ...' at the end: 'certificate authority key under X' -> '... keys under X'."""
+    head, sep, tail = noun.partition(" under ")
+    return head + "s" + sep + tail
+
+def _first(line, fallback):
+    return line if len(line) < 100 else fallback
+
+def _subject(w, f):
+    """(subject, has-verb, key noun) for key sets, certificate sets, DNS keys and root stores."""
+    if w["kind"] == "certset":
+        return ("%s, which %s," % (w["org"], w["who"].split("which ", 1)[1]) if w.get("who") else w["org"], "now has",
+                "certificate authority key under %s" % w["root"])
+    return (w["subject"], "now include", w.get("noun", "key"))
+
+def _schedule(f):
+    if f.get("schedule") == "matches":
+        w = f["words"]
+        return " This matches %s published date for this step, %s." % (_pos(w.get("plan_owner", w["org"])), f["planned_raw"])
+    if f.get("schedule") == "none":
+        return " No published date covered this step."
+    return ""
+
+def _body(a):
+    """First line and body sentences, from the facts stored in the alert. Never why, never price."""
+    f, w, code = a["facts"], a["facts"]["words"], a["rule"]
+    org = w["org"]
+    if code == "E1_compromise_coded_revocation":
+        m = _CN.search(f["ca_name"]); ca = m.group(1).strip() if m else f["ca_name"]
+        label = {"ca_compromise": "CA compromise", "key_compromise": "key compromise"}.get(f["reason"], f["reason"].replace("_", " "))
+        return ('EMERGENCY: %s revoked its certificate authority %s, reason "compromised"' % (org, ca),
+                "%s signed revocation list now marks %s, %s, as revoked. The reason it gives is \"%s\": "
+                "the authority's secret key may have been exposed." % (_pos(org), ca, "one of the authorities that issues its website certificates" if w.get("web")
+                                                                     else "one of its certificate authorities", label))
+    if code == "E2_classical_removed_no_overlap":
+        subj, has, noun = _subject(w, f)
+        return (_first("EMERGENCY: %s %ss are now post-quantum only; %s removed with no overlap" % (_pos(org), noun.split(" under ")[0], _list(f["removed_groups"])),
+                       "EMERGENCY: %s removed all keys that are not quantum-safe, with no overlap" % org),
+                "%s now include only %s. Its %s keys (not quantum-safe) were removed in the same change. There was no period when both were published."
+                % (subj, _list([_pq(n) for n in f["after_names"]]), _list(f["removed_groups"])))
+    if code == "A1_date_moved_earlier":
+        old, new = f["old_raw"], f["new_raw"]
+        what = "post-quantum target" if w.get("one_milestone") else "post-quantum date"
+        ms = (w.get("milestones") or {}).get(f.get("date_id")) or '"%s"' % f["milestone"]
+        s = "The %s page this channel tracks now gives %s as its date for %s. Until now the same page gave %s." % (org, new, ms, old)
+        if _YEAR.match(old or "") and _YEAR.match(new or "") and 0 < int(old) - int(new) <= 10:
+            n = int(old) - int(new)
+            s += " That is %s year%s earlier." % (_WORDS[n], "" if n == 1 else "s")
+        return (_first("AHEAD OF SCHEDULE: %s moved its %s from %s to %s" % (org, what, old, new),
+                       "AHEAD OF SCHEDULE: %s moved a post-quantum date earlier" % org), s)
+    if code == "A2_action_before_window":
+        subj, has, noun = _subject(w, f)
+        return (_first("AHEAD OF SCHEDULE: %s added a post-quantum %s before its %s date" % (org, noun.split(" under ")[0], f["planned_raw"]),
+                       "AHEAD OF SCHEDULE: %s added a post-quantum key before its published date" % org),
+                "%s %s %s (post-quantum) key. %s published date for this step was %s." % (subj, has, _a(_list(f["added_pq"])), _pos(org), f["planned_raw"]))
+    if code == "M1_pq_added":
+        subj, has, noun = _subject(w, f)
+        return (_first("MIGRATION MILESTONE: %s added a post-quantum %s" % (org, noun.split(" under ")[0]), "MIGRATION MILESTONE: %s added a post-quantum key" % org),
+                "%s %s %s (post-quantum) %s. %s %s %s (not quantum-safe) remain.%s"
+                % (subj, has, _a(_list(f["added_pq"])), noun, "Under the same root, its" if w.get("root") else "Its",
+                   _list(f["classical_groups"]), _pl(noun.split(" under ")[0]), _schedule(f)))
+    if code in ("M2_classical_removed", "M2_classical_removed_no_overlap"):
+        subj, has, noun = _subject(w, f)
+        short = noun.split(" under ")[0]
+        no = "no longer has" if has == "now has" else "no longer include"
+        pq = [n for n in f["after_names"] if n not in ("RSA", "elliptic-curve", "DSA")]
+        kinds = lambda names, tag: "%s %s %s" % (_list(names), _pl(short) if len(names) > 1 else short, tag)
+        parts = ([kinds(f["after_groups"], "(not quantum-safe)")] if f["after_groups"] else []) + ([kinds(pq, "(post-quantum)")] if pq else [])
+        s = "%s %s %s (not quantum-safe) %s." % (subj, no, _a(_list(f["removed_groups"])), noun)
+        if parts:
+            s += " %s %s %s." % ("Under the same root, its" if w.get("root") else "Its", " and ".join(parts),
+                                 "remain" if len(f["after_groups"]) + len(pq) > 1 else "remains")
+        if code.endswith("no_overlap"):
+            s += " There was no period when both were published."
+        return (_first("MIGRATION MILESTONE: %s removed %s %s" % (org, _a(_list(f["removed_groups"])), short), "MIGRATION MILESTONE: %s removed a key that is not quantum-safe" % org),
+                s + _schedule(f))
+    if code == "M3_policy_permits_pq":
+        names = f["added_pq"]
+        return ("MIGRATION MILESTONE: %s now allow post-quantum signatures" % w.get("first", org),
+                "%s now permit %s (%spost-quantum). Permitted, not required." % (w["subject"], _list(names), "all " if len(names) > 1 else ""))
+    if code == "M4_status_deployed":
+        return ('MIGRATION MILESTONE: %s now marked "%s"' % (w.get("first", f["item"]), f["status"]),
+                '%s now gives %s the status "%s". The status is a label on the proposal\'s page.' % (w["subject"], w.get("item", f["item"]), f["status"]))
+    if code == "M5_first_date_published":
+        ms = (w.get("milestones") or {}).get(f.get("date_id"))
+        return (_first("MIGRATION MILESTONE: %s published a date for %s: %s" % (org, ms, f["new_raw"]) if ms else
+                       'MIGRATION MILESTONE: %s published a date for "%s": %s' % (org, f["milestone"], f["new_raw"]),
+                       "MIGRATION MILESTONE: %s published a new post-quantum date: %s" % (org, f["new_raw"])),
+                'The %s page this channel tracks now gives %s for "%s". The page gave no date for this before.' % (_pos(w.get("long", org)), f["new_raw"], f["milestone"]))
+    if code == "C1_family_retired":
+        subj, has, noun = _subject(w, f)
+        rem, aft = _list(f["removed_groups"]), _list(f["after_groups"])
+        return (_first("ALGORITHM CHANGE, NOT POST-QUANTUM: %s dropped %s from its %ss" % (org, rem, noun.split(" under ")[0]),
+                       "ALGORITHM CHANGE, NOT POST-QUANTUM: %s dropped %s" % (org, rem)),
+                "%s now use only %s keys. %s was removed. Both are breakable by a large enough quantum computer. "
+                "This is not a move to post-quantum cryptography." % (subj, aft, rem[:1].upper() + rem[1:]))
+    if code == "N1_post_matches_watch_list":
+        title = f["title"]
+        head = 'NEW POST FROM %s: "%s"' % (org.upper(), title)
+        if len(head) >= 100:
+            head = 'NEW POST FROM %s: "%s…"' % (org.upper(), title[:max(10, 96 - len(head) + len(title))].rstrip())
+        terms = f["terms"]
+        s = "%s published this post on its %s. It uses the term%s %s. This alert reports that the post exists; read it at the source." % (
+            org, w.get("place", "blog"), "" if len(terms) == 1 else "s", _list(['"%s"' % x for x in terms]))
+        r = f.get("reference")
+        if r:
+            s += ("\nFor comparison: the %s page this channel tracks gave %s for %s when last checked. "
+                  "This alert does not check whether the new post changes that date." % (org, r["value"], r["milestone"]))
+        return (head, s)
+    if code == "correction":
+        return ("CORRECTION: alert %s about %s was wrong" % (a["corrects"], org), "%s said %s. That was wrong: %s" % (a["corrects"], f["said"], f["why"]))
+    raise KeyError(code)
+
 def render(a, feed_url, evidence_base):
+    """The Telegram text for a record entry. Entries made before the approved texts (no 'facts') keep the old layout."""
+    if "facts" not in a:
+        return _render_v1(a, feed_url, evidence_base)
+    w = a["facts"]["words"]
+    first, body = _body(a)
+    lines = [first, body]
+    if a["type"] != "correction":
+        lines.append("Signed by %s, so anyone can check it." % w["signer"] if a.get("evidence_class") == "target-signed"
+                     else "Not signed by %s: read from its website." % w["signer"])
+    if _MARK.search(a["id"]):
+        lines.append("Sent by one of the channel's three servers while it was out of contact with the others, so this alert may be posted twice.")
+    if a["type"] != "correction" and a.get("source_url"):
+        lines.append("Source: %s" % a["source_url"])
+    lines.append("Proof: %s/%s" % (evidence_base, a["id"]))
+    lines.append("Public record of every alert (%s): %s" % (a["id"], feed_url))
+    return "\n".join(lines)
+
+def _render_v1(a, feed_url, evidence_base):
     lines = ["%s · %s" % (HEADER[a["type"]], a["organisation"]), a["what_changed"]]
     if a["type"] == "correction":
         lines = ["CORRECTION to %s · %s" % (a["corrects"], a["organisation"]), a["what_changed"]]

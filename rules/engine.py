@@ -6,6 +6,7 @@ from .feeds import parse_feed
 PARSERS["feed"] = parse_feed
 from .rules import classify, PUBLIC, PRIORITY
 from .alert import Feed, digest, canonical, sentence, render
+from . import words
 
 # Confirmation settings (rule table v1.2). Overridable in the configuration under "confirm".
 DEFAULT_CONFIRM = {"vantages": 3, "signed_quorum": 1, "unsigned_quorum": 2}
@@ -26,6 +27,7 @@ class Engine:
         self.state_path = os.path.join(workdir, "state.json")
         self.state = json.load(open(self.state_path)) if os.path.exists(self.state_path) else {}
         self.feed = Feed(os.path.join(workdir, "feed.jsonl"), signing_key)
+        self.read_ok = {}        # target id -> did the latest round give at least one readable copy (not saved; used for the NEW POST reference line)
 
     def _log(self, name, rec):
         with open(os.path.join(self.dir, name), "a", encoding="utf-8") as f:
@@ -71,6 +73,7 @@ class Engine:
             except Exception as e:                           # any failure to read is an outage, never a change and never a crash
                 states.append(None)
                 self._log("observations.jsonl", {"t": now, "target": t["id"], "vantage": i, "sha256": hashes, "outage": str(e) or type(e).__name__})
+        self.read_ok[t["id"]] = any(x is not None for x in states)
         st = self.state.setdefault(t["id"], {"confirmed": None})
         agreed = self._confirm(t, st, states)
         if agreed is None:
@@ -199,8 +202,17 @@ class Engine:
             schedule = "matches the published date %s" % c["raw"]
         else:
             schedule = "no published schedule covers this change"
+        facts = dict(detail, words=words.for_target(t))
+        if code == "A2_action_before_window":
+            facts["schedule"] = "ahead"
+        elif schedule and schedule.startswith("matches"):
+            facts["schedule"], facts["planned_raw"] = "matches", c["raw"]
+        elif schedule:
+            facts["schedule"] = "none"
+        if code == "N1_post_matches_watch_list":
+            facts["reference"] = self._reference(t["organisation"])
         body = {"type": tier, "code": code.split("_")[0], "rule": code, "organisation": t["organisation"], "target_id": t["id"], "role": t.get("role"),
-                "before": digest(old), "after": digest(new), "schedule": schedule, "what_changed": sentence(code, d),
+                "before": digest(old), "after": digest(new), "schedule": schedule, "what_changed": sentence(code, d), "facts": facts,
                 "evidence": ev, "evidence_class": t["evidence_class"], "source_url": detail.get("link") or t["source_url"],
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe}
@@ -208,13 +220,31 @@ class Engine:
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a
 
-    def correct(self, alert_id, what_was_wrong, now):
+    def _reference(self, org):
+        """NEW POST reference line: the value last read from the organisation's tracked plan page, or None
+        (organisation not one of the three, last read of the page failed, or no value read)."""
+        if org not in words.REFERENCE:
+            return None
+        tid, did, wording = words.REFERENCE[org]
+        st = (self.state.get(tid) or {}).get("confirmed") or {}
+        v = (st.get("dates") or {}).get(did)
+        if not v or not v.get("raw") or not self.read_ok.get(tid, True):
+            return None
+        return {"value": v["raw"], "milestone": wording, "date_id": did}
+
+    def correct(self, alert_id, what_was_wrong, now, said=None):
+        """said: what the wrong alert said, as one clause ('Microsoft published a post titled "..."'); defaults to its first line."""
         orig = next(e for e in self.feed.entries if e["id"] == alert_id)
+        if said is None and orig.get("rule") == "N1_post_matches_watch_list":
+            said = '%s published a post titled "%s"' % (orig["organisation"], (orig.get("facts") or {}).get("title", ""))
+        elif said is None:
+            said = render(orig, "", "").split("\n", 1)[0].split(": ", 1)[-1]
         body = {"type": "correction", "code": "X", "rule": "correction", "organisation": orig["organisation"], "target_id": orig["target_id"], "role": orig.get("role"),
                 "what_changed": '%s stated: "%s" That was wrong: %s' % (alert_id, orig["what_changed"], what_was_wrong),
                 "schedule": None, "evidence": [], "evidence_class": orig["evidence_class"], "source_url": orig["source_url"],
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest, "confirmed_utc": now, "published_utc": now,
-                "corrects": alert_id, "dedupe": digest({"corrects": alert_id, "why": what_was_wrong})}
+                "corrects": alert_id, "dedupe": digest({"corrects": alert_id, "why": what_was_wrong}),
+                "facts": {"said": said, "why": what_was_wrong, "words": (orig.get("facts") or {}).get("words") or {"org": orig["organisation"]}}}
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]), reply_to=alert_id)
         return a
