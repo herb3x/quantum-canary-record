@@ -2146,3 +2146,39 @@
 {"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":0}
 {"sha256":{"doc":"54fb2140aa320e3da8dfd6e7ad11208566a600fd7687ec92edd3ca5b4584ba0a"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":1}
 {"outage":"no fresh answer from security.googleblog.com","t":"2026-12-03T15:21:27Z","target":"D-CHROME","vantage":2}
+{"sha256":{"doc":"a5fadd9095a449c81cb5a3fe7831ba1ffd17a11b5a7788f625d1b5dba0f6d1f8"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-03T15:21:30Z","target":"D-MSFT","vantage":0}
+{"sha256":{"doc":"a5fadd9095a449c81cb5a3fe7831ba1ffd17a11b5a7788f625d1b5dba0f6d1f8"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-03T15:21:30Z","target":"D-MSFT","vantage":1}
+{"outage":"no fresh answer from www.microsoft.com","t":"2026-12-03T15:21:30Z","target":"D-MSFT","vantage":2}
+{"sha256":{"doc":"ff1919514d14b105dae382850aea02923e123cd01008e5370f2568181559faac"},"state":"6475317faa459baec38bc481d823cbea14cee7311d12c8066365f083585cc18d","t":"2026-12-03T15:21:31Z","target":"D-CF","vantage":0}
+{"sha256":{"doc":"c63b9a8a543fd3543139d219f5c8d1a0b207ae926384f7f125bb20ab8b7e565e"},"state":"6475317faa459baec38bc481d823cbea14cee7311d12c8066365f083585cc18d","t":"2026-12-03T15:21:31Z","target":"D-CF","vantage":1}
+{"outage":"no fresh answer from blog.cloudflare.com","t":"2026-12-03T15:21:31Z","target":"D-CF","vantage":2}
+{"sha256":{"doc":"33fb0ffac991ea06f724e9ffb8ea1902374214f7d8d60541af5920e87dd09227"},"state":"1ca5447254f3fa9d567cbb675393724da0b593ac127f7a1b575c68876cb9e89f","t":"2026-12-03T15:21:31Z","target":"D-LE","vantage":0}
+{"sha256":{"doc":"33fb0ffac991ea06f724e9ffb8ea1902374214f7d8d60541af5920e87dd09227"},"state":"1ca5447254f3fa9d567cbb675393724da0b593ac127f7a1b575c68876cb9e89f","t":"2026-12-03T15:21:31Z","target":"D-LE","vantage":1}
+{"outage":"no fresh answer from letsencrypt.org","t":"2026-12-03T15:21:31Z","target":"D-LE","vantage":2}
+{"sha256":{"doc":"42e8647db8915fa72257656ce6d69e588d2ed6c35a65d8a0261985174899a2b9"},"state":"804cf56b4aaf54ccb0b53148838c3c1bcbe3a93d10a1230f2631e32eaa6cc807","t":"2026-12-03T15:21:32Z","target":"D-NCSC","vantage":0}
+{"sha256":{"doc":"42e8647db8915fa72257656ce6d69e588d2ed6c35a65d8a0261985174899a2b9"},"state":"804cf56b4aaf54ccb0b53148838c3c1bcbe3a93d10a1230f2631e32eaa6cc807","t":"2026-12-03T15:21:32Z","target":"D-NCSC","vantage":1}
+{"outage":"no fresh answer from www.ncsc.gov.uk","t":"2026-12-03T15:21:32Z","target":"D-NCSC","vantage":2}
+{"sha256":{"doc":"e4cb4d822a478c9f2cda54ba2e1376b1334ed0cfe4f54cafb0a663d0d8894361"},"state":"c122ef562db1fd48205678cfb3803937766000a2502b082540b81f1cc37c9a18","t":"2026-12-03T15:21:32Z","target":"N-CUP","vantage":0}
+{"sha256":{"doc":"e4cb4d822a478c9f2cda54ba2e1376b1334ed0cfe4f54cafb0a663d0d8894361"},"state":"c122ef562db1fd48205678cfb3803937766000a2502b082540b81f1cc37c9a18","t":"2026-12-03T15:21:32Z","target":"N-CUP","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:32Z","target":"N-CUP","vantage":2}
+{"sha256":{"doc":"c8e7477d27a89375a79a7e41707e10bd3a3749329260ab1853427a21248c0f8a"},"state":"f8d46f9666637f733d9399bb5ae553210f910a8394f27cb6d532952ca42c761d","t":"2026-12-03T15:21:33Z","target":"N-TIME","vantage":0}
+{"sha256":{"doc":"c8e7477d27a89375a79a7e41707e10bd3a3749329260ab1853427a21248c0f8a"},"state":"f8d46f9666637f733d9399bb5ae553210f910a8394f27cb6d532952ca42c761d","t":"2026-12-03T15:21:33Z","target":"N-TIME","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:33Z","target":"N-TIME","vantage":2}
+{"sha256":{"doc":"869ef0aa23e55473b6a73b2bf8b09e595dc15cdf5f29fa003094f453bf69fd54"},"state":"ad8d50bf3bc18ecd03d41b0b1ce6ae3ab64cd1fe947b9d877a5d5e842fb8f1d6","t":"2026-12-03T15:21:33Z","target":"N-SEED","vantage":0}
+{"sha256":{"doc":"869ef0aa23e55473b6a73b2bf8b09e595dc15cdf5f29fa003094f453bf69fd54"},"state":"ad8d50bf3bc18ecd03d41b0b1ce6ae3ab64cd1fe947b9d877a5d5e842fb8f1d6","t":"2026-12-03T15:21:33Z","target":"N-SEED","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:33Z","target":"N-SEED","vantage":2}
+{"sha256":{"doc":"4a9d68df095a0a079bf9636fa9b1a3a736b74bd57f98139d2a56aa484e231934"},"state":"01ec8cb2698d5a57e9f7dc1fcbd99d3af6aa749344d45608e9c0cbe9e1d39683","t":"2026-12-03T15:21:34Z","target":"N-CRS","vantage":0}
+{"sha256":{"doc":"4a9d68df095a0a079bf9636fa9b1a3a736b74bd57f98139d2a56aa484e231934"},"state":"01ec8cb2698d5a57e9f7dc1fcbd99d3af6aa749344d45608e9c0cbe9e1d39683","t":"2026-12-03T15:21:34Z","target":"N-CRS","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:34Z","target":"N-CRS","vantage":2}
+{"sha256":{"doc":"751ba155dc8fe2e7516aaaf5f7cb73d85807dc96d132b2a026fd0d84de90cb1f"},"state":"125987ce9f8801955748eb3a6ecc2ab67d856aaf25df253585b80a385c9ca687","t":"2026-12-03T15:21:35Z","target":"N-MTC","vantage":0}
+{"sha256":{"doc":"751ba155dc8fe2e7516aaaf5f7cb73d85807dc96d132b2a026fd0d84de90cb1f"},"state":"125987ce9f8801955748eb3a6ecc2ab67d856aaf25df253585b80a385c9ca687","t":"2026-12-03T15:21:35Z","target":"N-MTC","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:35Z","target":"N-MTC","vantage":2}
+{"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:21:35Z","target":"N-MTCG","vantage":0}
+{"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:21:35Z","target":"N-MTCG","vantage":1}
+{"outage":"no fresh answer from www.gstatic.com","t":"2026-12-03T15:21:35Z","target":"N-MTCG","vantage":2}
+{"sha256":{"doc":"88c08d83540eb5ac55e2ee9608e796bc7838eececd3ebdb6c54d933917fbeb16"},"state":"491b5ac4a1a1daf811a4290265aa7d3a4222a0169bc28661c464e5eba9ca4d2e","t":"2026-12-03T15:21:36Z","target":"N-BIP","vantage":0}
+{"sha256":{"doc":"88c08d83540eb5ac55e2ee9608e796bc7838eececd3ebdb6c54d933917fbeb16"},"state":"491b5ac4a1a1daf811a4290265aa7d3a4222a0169bc28661c464e5eba9ca4d2e","t":"2026-12-03T15:21:36Z","target":"N-BIP","vantage":1}
+{"outage":"no fresh answer from raw.githubusercontent.com","t":"2026-12-03T15:21:36Z","target":"N-BIP","vantage":2}
+{"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:21:37Z","target":"N-WH","vantage":0}
+{"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:21:37Z","target":"N-WH","vantage":1}
+{"outage":"no fresh answer from www.whitehouse.gov","t":"2026-12-03T15:21:37Z","target":"N-WH","vantage":2}
