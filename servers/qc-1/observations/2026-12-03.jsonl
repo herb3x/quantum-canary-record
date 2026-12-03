@@ -2563,3 +2563,6 @@
 {"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:40:07Z","target":"N-WH","vantage":0}
 {"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:40:07Z","target":"N-WH","vantage":1}
 {"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:40:07Z","target":"N-WH","vantage":2}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"bc029031e10427d2a4abdb921822ee4613d5c9c10ade4b43993c9a56ced8770c"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T15:43:31Z","target":"K-03","vantage":0}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"e3e38873934a441d8b957f782637a62c660ce077fed42215cf0eecd3b767dee1"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T15:43:31Z","target":"K-03","vantage":1}
+{"outage":"no fresh answer from accounts.google.com","t":"2026-12-03T15:43:31Z","target":"K-03","vantage":2}
