@@ -2542,3 +2542,12 @@
 {"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:38:17Z","target":"N-MTCG","vantage":0}
 {"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:38:17Z","target":"N-MTCG","vantage":1}
 {"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:38:17Z","target":"N-MTCG","vantage":2}
+{"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:38:18Z","target":"N-WH","vantage":0}
+{"sha256":{"feed":"ba3620a2ba1870b61816598acfcb719c9caa29c0697ba14e490752b2faa3a97b"},"state":"451db4078f2297f45220546247c63e2eaf686cfd577b3abbd4c1f889e861975c","t":"2026-12-03T15:38:18Z","target":"N-WH","vantage":1}
+{"outage":"no fresh answer from www.whitehouse.gov","t":"2026-12-03T15:38:18Z","target":"N-WH","vantage":2}
+{"sha256":{"feed":"d31c78769a74bde59d07cac93bbc80d69a2369d9e6f3dcba1e68fe1ebbf24881"},"state":"25c87eecdc8f3663bbaad8606f35a4a9f32c8cc3d348102e29c87a06fa66b4b1","t":"2026-12-03T15:38:20Z","target":"N-GSEC","vantage":0}
+{"sha256":{"feed":"d31c78769a74bde59d07cac93bbc80d69a2369d9e6f3dcba1e68fe1ebbf24881"},"state":"25c87eecdc8f3663bbaad8606f35a4a9f32c8cc3d348102e29c87a06fa66b4b1","t":"2026-12-03T15:38:20Z","target":"N-GSEC","vantage":1}
+{"sha256":{"feed":"d31c78769a74bde59d07cac93bbc80d69a2369d9e6f3dcba1e68fe1ebbf24881"},"state":"25c87eecdc8f3663bbaad8606f35a4a9f32c8cc3d348102e29c87a06fa66b4b1","t":"2026-12-03T15:38:20Z","target":"N-GSEC","vantage":2}
+{"sha256":{"feed":"cd3e927fed0599657375114a9fb15231af745f66f43669e4a7b67915d8d86f93"},"state":"862cead878d8a33d4b05064873875b89410d05da7725565a4c2e066b673cd622","t":"2026-12-03T15:38:23Z","target":"N-GCLOUD","vantage":0}
+{"sha256":{"feed":"cd3e927fed0599657375114a9fb15231af745f66f43669e4a7b67915d8d86f93"},"state":"862cead878d8a33d4b05064873875b89410d05da7725565a4c2e066b673cd622","t":"2026-12-03T15:38:23Z","target":"N-GCLOUD","vantage":1}
+{"sha256":{"feed":"f1be2985fd845f9e2788bca7bdb10fbd952ba6ba8bb92c9f0b9d5b19abd3113a"},"state":"862cead878d8a33d4b05064873875b89410d05da7725565a4c2e066b673cd622","t":"2026-12-03T15:38:23Z","target":"N-GCLOUD","vantage":2}
