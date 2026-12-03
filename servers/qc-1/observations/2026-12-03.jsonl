@@ -4260,3 +4260,75 @@
 {"sha256":{"bundle":"994c873164f5eb0521f0bd99e59f45fd128dab5351749e0ba597ab74d05794d1","crl":"91b79e7eb875f3a0eecf676e8c38b189823f56078c808bce49bdc3de74693a54"},"state":"b7a739adb7560021413512b2aa8bd01c3df2dfc170cfdd383c71894a6536dc54","t":"2026-12-03T21:42:50Z","target":"K-13-YR","vantage":0}
 {"outage":"no revocation list fetched","t":"2026-12-03T21:42:50Z","target":"K-13-YR","vantage":1}
 {"outage":"no revocation list fetched","t":"2026-12-03T21:42:50Z","target":"K-13-YR","vantage":2}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"39ff4254bf8af4286d7688aed0390918bd6d09c0bd2ea3b80276aba08c4506a8"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T21:42:51Z","target":"K-03","vantage":0}
+{"sha256":{"discovery":"f86b185fd428f81d7efaa83ec256693b3abedb57ddfcc6a826f5f396b4827f02","jwks":"d88f4af37f4f8bbc4c3048b2a61069fa864cb7338ffffd5aef069fb37e709479"},"state":"d0d0ffcbf9c2399a84006d3c863e3f4cc2655a0f0b53e872d4e7eed3d4d0e63f","t":"2026-12-03T21:42:51Z","target":"K-03","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:51Z","target":"K-03","vantage":2}
+{"sha256":{"discovery":"681dfdbea26a4c81b2478737c867ee4d10682988a4c57b2997216cab905d0b20","jwks":"bd242e2308b23260e47fb4921fabe5b3f910cc93a3f47b3a5429f4dafac97c9a"},"state":"01befbc6b9c416e0883053f959f992653f7f6e79a3986c18855cec95406812c7","t":"2026-12-03T21:42:51Z","target":"K-07","vantage":0}
+{"sha256":{"discovery":"681dfdbea26a4c81b2478737c867ee4d10682988a4c57b2997216cab905d0b20","jwks":"bd242e2308b23260e47fb4921fabe5b3f910cc93a3f47b3a5429f4dafac97c9a"},"state":"01befbc6b9c416e0883053f959f992653f7f6e79a3986c18855cec95406812c7","t":"2026-12-03T21:42:51Z","target":"K-07","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:51Z","target":"K-07","vantage":2}
+{"sha256":{"discovery":"bc865039c089c73158b6f9eb6ccb7c8f7b8dc3c143b8a61121fc27def34a5973","jwks":"a462267c0d8009ca43a009370c88d31c585eb956f8282b1d6a534af939a0b321"},"state":"14c59d010b9ee49ebaec2ad0833942820e9e89a6656747438fe66e86e7708b67","t":"2026-12-03T21:42:52Z","target":"K-09","vantage":0}
+{"sha256":{"discovery":"bc865039c089c73158b6f9eb6ccb7c8f7b8dc3c143b8a61121fc27def34a5973","jwks":"a462267c0d8009ca43a009370c88d31c585eb956f8282b1d6a534af939a0b321"},"state":"14c59d010b9ee49ebaec2ad0833942820e9e89a6656747438fe66e86e7708b67","t":"2026-12-03T21:42:52Z","target":"K-09","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:52Z","target":"K-09","vantage":2}
+{"sha256":{"jwks":"6b2b3153b0df29cf03fec76b4779db5d2f0ec1002c60b23091a840c73e569852"},"state":"677500d98885f73f10bb8ae3cdf1006bf205ec1f1a4115aa68f14df9c9c08f36","t":"2026-12-03T21:42:52Z","target":"K-10","vantage":0}
+{"sha256":{"jwks":"ac00195abf73543a9eb8917f1ed1049324ab0ee9eb63f74bf1d5a2099a9cfa24"},"state":"677500d98885f73f10bb8ae3cdf1006bf205ec1f1a4115aa68f14df9c9c08f36","t":"2026-12-03T21:42:52Z","target":"K-10","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:52Z","target":"K-10","vantage":2}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"a90b0709512d338ba4f3d96d3b0e16d3aacc14776cbd7d4114998b6c1c460bdf"},"state":"0dc53b94f39be68d01dde27d17860ad66571b5cd7c6eb022b37ee01c39ac6242","t":"2026-12-03T21:42:52Z","target":"K-14","vantage":0}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"c0c58a28ddbb1fd31de0e96b33ffcd7a0e0f7c7ee750e8869c44fbb4c86be834"},"state":"5ae7db9bb14e702b288c4e129a2610116aa477459ab68a572f9fdb8b49d9ee57","t":"2026-12-03T21:42:52Z","target":"K-14","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:52Z","target":"K-14","vantage":2}
+{"sha256":{"dnskey":"feda517d58e246c25c4c66fed8aaa730df99e7f8ab0c5b1bcc11912f962c72d7"},"state":"140dbb279464ed54f0f4ac36001e0ad70033028ef588c037c8ccc9a24f8b6aa4","t":"2026-12-03T21:42:53Z","target":"K-08","vantage":0}
+{"outage":"waiting for files","t":"2026-12-03T21:42:53Z","target":"K-08","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:53Z","target":"K-08","vantage":2}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T21:42:53Z","target":"K-11","vantage":0}
+{"sha256":{"doc":"655c65d1a07661fbe54ac617e48fcb69e8f549c8b7b216ca823fdc226310af62"},"state":"d41df2b1ab4b3d65cc24e03cd0a0e13ffe737207419759f20c4df2efee5f9f2b","t":"2026-12-03T21:42:53Z","target":"K-11","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:53Z","target":"K-11","vantage":2}
+{"sha256":{"doc":"d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd"},"state":"8e2e88e4c3cbc0bc8ce74fe2ae031ad519fcc25e9bddf73e0cf71e3948277d40","t":"2026-12-03T21:42:53Z","target":"K-12","vantage":0}
+{"sha256":{"doc":"d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd"},"state":"8e2e88e4c3cbc0bc8ce74fe2ae031ad519fcc25e9bddf73e0cf71e3948277d40","t":"2026-12-03T21:42:53Z","target":"K-12","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:53Z","target":"K-12","vantage":2}
+{"sha256":{"certs":"88fdf305210c64f1946e650175017f6f6bfd2df94c275ecb4568dc37dca8dd81"},"state":"918e855f2dfba8c4af0f6608cc42482a49019c77cf22d5e35eb7bd66a236d921","t":"2026-12-03T21:42:54Z","target":"K-15","vantage":0}
+{"sha256":{"certs":"88fdf305210c64f1946e650175017f6f6bfd2df94c275ecb4568dc37dca8dd81"},"state":"918e855f2dfba8c4af0f6608cc42482a49019c77cf22d5e35eb7bd66a236d921","t":"2026-12-03T21:42:54Z","target":"K-15","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:54Z","target":"K-15","vantage":2}
+{"sha256":{"feed":"7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b"},"state":"646143e0b0eb6d0fe53afede01234bc58a34c79365b9ec2513a57ecbd6f87f4c","t":"2026-12-03T21:42:54Z","target":"F-LE","vantage":0}
+{"sha256":{"feed":"7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b"},"state":"646143e0b0eb6d0fe53afede01234bc58a34c79365b9ec2513a57ecbd6f87f4c","t":"2026-12-03T21:42:54Z","target":"F-LE","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:54Z","target":"F-LE","vantage":2}
+{"sha256":{"feed":"d59c89c0bbafb1e9b44796a993fe2ffee4ce18b634db7a100446d86f7ea32ba4"},"state":"1678742a828017814456affee7c6f4f93c82a78ab2eb89160acfb812645577de","t":"2026-12-03T21:42:54Z","target":"F-MS","vantage":0}
+{"sha256":{"feed":"ae0a20b1fed071c0aa8eb756d0694bd3c6479a7920dd4ca08fa736fc3568bdf0"},"state":"1678742a828017814456affee7c6f4f93c82a78ab2eb89160acfb812645577de","t":"2026-12-03T21:42:54Z","target":"F-MS","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:54Z","target":"F-MS","vantage":2}
+{"sha256":{"feed":"bc3e6b4a9982fe7161146dab106ac320f81a0da6fed95128e4d8d2ee953a9b43"},"state":"5e0e2f40a476993b25431feee0aa670b26e682e3ed21a03f6d7ccf5e80086bdd","t":"2026-12-03T21:42:55Z","target":"F-CF","vantage":0}
+{"sha256":{"feed":"bc3e6b4a9982fe7161146dab106ac320f81a0da6fed95128e4d8d2ee953a9b43"},"state":"5e0e2f40a476993b25431feee0aa670b26e682e3ed21a03f6d7ccf5e80086bdd","t":"2026-12-03T21:42:55Z","target":"F-CF","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:55Z","target":"F-CF","vantage":2}
+{"sha256":{"feed":"12739554ba3096de37ef66f419bf99c35e5bab4f56cba210739c75db6ea4c107"},"state":"4e9995c47e8476b56ebb932b4c608131b424853e7d9e171a9e4b2b187747f17e","t":"2026-12-03T21:42:55Z","target":"F-NIST","vantage":0}
+{"sha256":{"feed":"12739554ba3096de37ef66f419bf99c35e5bab4f56cba210739c75db6ea4c107"},"state":"4e9995c47e8476b56ebb932b4c608131b424853e7d9e171a9e4b2b187747f17e","t":"2026-12-03T21:42:55Z","target":"F-NIST","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:55Z","target":"F-NIST","vantage":2}
+{"sha256":{"feed":"4dbd196e97636c903c3e4b2d649047a8ac8966d393472636a603bb651e007ba5"},"state":"6d79800ec85ab0e6eca47ea6e456f417d74d80d233b718873730af93ade2a2a8","t":"2026-12-03T21:42:56Z","target":"F-NCSC","vantage":0}
+{"sha256":{"feed":"4dbd196e97636c903c3e4b2d649047a8ac8966d393472636a603bb651e007ba5"},"state":"6d79800ec85ab0e6eca47ea6e456f417d74d80d233b718873730af93ade2a2a8","t":"2026-12-03T21:42:56Z","target":"F-NCSC","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:56Z","target":"F-NCSC","vantage":2}
+{"sha256":{"feed":"b7d35052d437fbb1e91e222defed6b50485bdbea1f0d5b0c1d8e196333cf4d3c"},"state":"2efbe0c0ba6030d41edf027a0152e5d517e6caae2295ffd086a1168de43c7884","t":"2026-12-03T21:42:56Z","target":"F-GOOG","vantage":0}
+{"sha256":{"feed":"b7d35052d437fbb1e91e222defed6b50485bdbea1f0d5b0c1d8e196333cf4d3c"},"state":"2efbe0c0ba6030d41edf027a0152e5d517e6caae2295ffd086a1168de43c7884","t":"2026-12-03T21:42:56Z","target":"F-GOOG","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:56Z","target":"F-GOOG","vantage":2}
+{"sha256":{"feed":"13871717d085dc687f0545c4ea2914ba02e2f73c885ab5abce238a80280172e7"},"state":"12cc6fd5c7a7646d841fcdb3c2ec2586ec9061d05ce2f465fb578323ab020dbd","t":"2026-12-03T21:42:57Z","target":"F-OAI","vantage":0}
+{"sha256":{"feed":"13871717d085dc687f0545c4ea2914ba02e2f73c885ab5abce238a80280172e7"},"state":"12cc6fd5c7a7646d841fcdb3c2ec2586ec9061d05ce2f465fb578323ab020dbd","t":"2026-12-03T21:42:57Z","target":"F-OAI","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:57Z","target":"F-OAI","vantage":2}
+{"sha256":{"doc":"8a61708fc1e82fe365a4d5fd85926478857a5a441b2c473de7b5e6180cabe037"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T21:42:58Z","target":"D-GOOG","vantage":0}
+{"sha256":{"doc":"8a61708fc1e82fe365a4d5fd85926478857a5a441b2c473de7b5e6180cabe037"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-03T21:42:58Z","target":"D-GOOG","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:58Z","target":"D-GOOG","vantage":2}
+{"sha256":{"doc":"9d67651d8e3be42e7585b3c97b2f5e559c40492bdc698acbe36030b76de450d8"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T21:42:58Z","target":"D-GCLOUD","vantage":0}
+{"sha256":{"doc":"c151d3a5b1487d84eeafdbee744ad2bb6745dba3354c685147ae027c8ed83143"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-03T21:42:58Z","target":"D-GCLOUD","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:58Z","target":"D-GCLOUD","vantage":2}
+{"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T21:42:59Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-03T21:42:59Z","target":"D-CHROME","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:59Z","target":"D-CHROME","vantage":2}
+{"sha256":{"doc":"678f8cdf3199a186ef36ff7611c1a442e956006d31613d9981ae2e8e2bb539f4"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-03T21:42:59Z","target":"D-MSFT","vantage":0}
+{"sha256":{"doc":"678f8cdf3199a186ef36ff7611c1a442e956006d31613d9981ae2e8e2bb539f4"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-03T21:42:59Z","target":"D-MSFT","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:42:59Z","target":"D-MSFT","vantage":2}
+{"sha256":{"doc":"f93a1330d853c28f783f9c9d1fb3b8b80ff5d4822f7026f2d88c9915ba66abe5"},"state":"6475317faa459baec38bc481d823cbea14cee7311d12c8066365f083585cc18d","t":"2026-12-03T21:43:00Z","target":"D-CF","vantage":0}
+{"sha256":{"doc":"788167d5d868bdde4375703f2ccac545c602a8af9c34994f33f9032ae85d0519"},"state":"6475317faa459baec38bc481d823cbea14cee7311d12c8066365f083585cc18d","t":"2026-12-03T21:43:00Z","target":"D-CF","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:43:00Z","target":"D-CF","vantage":2}
+{"sha256":{"doc":"33fb0ffac991ea06f724e9ffb8ea1902374214f7d8d60541af5920e87dd09227"},"state":"1ca5447254f3fa9d567cbb675393724da0b593ac127f7a1b575c68876cb9e89f","t":"2026-12-03T21:43:00Z","target":"D-LE","vantage":0}
+{"sha256":{"doc":"33fb0ffac991ea06f724e9ffb8ea1902374214f7d8d60541af5920e87dd09227"},"state":"1ca5447254f3fa9d567cbb675393724da0b593ac127f7a1b575c68876cb9e89f","t":"2026-12-03T21:43:00Z","target":"D-LE","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:43:00Z","target":"D-LE","vantage":2}
+{"sha256":{"doc":"3d6afb2d170d4ab4470cebdfed845b361d6112a5ebf7a7953aa4b0ed8ab7e186"},"state":"804cf56b4aaf54ccb0b53148838c3c1bcbe3a93d10a1230f2631e32eaa6cc807","t":"2026-12-03T21:43:01Z","target":"D-NCSC","vantage":0}
+{"sha256":{"doc":"3d6afb2d170d4ab4470cebdfed845b361d6112a5ebf7a7953aa4b0ed8ab7e186"},"state":"804cf56b4aaf54ccb0b53148838c3c1bcbe3a93d10a1230f2631e32eaa6cc807","t":"2026-12-03T21:43:01Z","target":"D-NCSC","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:43:01Z","target":"D-NCSC","vantage":2}
+{"sha256":{"doc":"e4cb4d822a478c9f2cda54ba2e1376b1334ed0cfe4f54cafb0a663d0d8894361"},"state":"c122ef562db1fd48205678cfb3803937766000a2502b082540b81f1cc37c9a18","t":"2026-12-03T21:43:01Z","target":"N-CUP","vantage":0}
+{"sha256":{"doc":"e4cb4d822a478c9f2cda54ba2e1376b1334ed0cfe4f54cafb0a663d0d8894361"},"state":"c122ef562db1fd48205678cfb3803937766000a2502b082540b81f1cc37c9a18","t":"2026-12-03T21:43:01Z","target":"N-CUP","vantage":1}
+{"outage":"waiting for files","t":"2026-12-03T21:43:01Z","target":"N-CUP","vantage":2}
