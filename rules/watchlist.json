@@ -8,10 +8,15 @@
  "feed_url": "https://github.com/herb3x/quantum-canary-record/blob/main/record/feed.jsonl",
  "page_store": {
   "backfill": 3,
+  "backfill_per": {
+   "N-GSEC": 20
+  },
   "cite_from": [
    "N-NSA",
    "N-WH",
-   "N-OMB"
+   "N-OMB",
+   "N-ANTH",
+   "N-DOW"
   ],
   "cite_hosts": [
    "cisa.gov",
@@ -30,12 +35,60 @@
    "N-NIST8547",
    "N-GSEC",
    "N-GCLOUD",
-   "N-NSA"
+   "N-NSA",
+   "N-ANTH"
   ],
   "host_gap": 5.0,
   "refetch": [
    21600,
    151200
+  ],
+  "watch": [
+   {
+    "every": 3600,
+    "id": "P-CHROME-ENT",
+    "label": "Chrome Enterprise and Education release notes",
+    "min_blocks": 1000,
+    "mode": "diff",
+    "optional": true,
+    "org": "Google Chrome",
+    "urls": [
+     "https://support.google.com/chrome/a/answer/10314655?hl=en"
+    ]
+   },
+   {
+    "entries_probe": "https://www.war.gov/News/Releases/Release/Article/4663109/secretary-of-war-general-officer-announcements-for-december-2-2026/",
+    "every": 60,
+    "id": "N-DOW",
+    "label": "news releases",
+    "mode": "feed",
+    "optional": true,
+    "org": "Department of War",
+    "urls": [
+     "https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=10"
+    ]
+   },
+   {
+    "every": 3600,
+    "follow_links": {
+     "hosts": [
+      "dowcio.war.gov",
+      "dodcio.defense.gov",
+      "media.defense.gov"
+     ],
+     "match": "\\.(pdf|docx?|xlsx?|pptx?)($|\\?)"
+    },
+    "id": "P-DOWCIO",
+    "label": "CIO library",
+    "min_blocks": 20,
+    "mode": "diff",
+    "optional": true,
+    "org": "Department of War",
+    "urls": [
+     "https://dowcio.war.gov/Library/",
+     "https://dodcio.defense.gov/Library/"
+    ]
+   }
   ]
  },
  "rule_version": "1.2.0-draft",
@@ -1172,10 +1225,11 @@
    "source_url": "https://csrc.nist.gov/pubs/ir/8547/final"
   },
   {
+   "baseline_tag": "2026-12-03 blog.google/security",
    "collect": {
     "pace": "page",
     "resources": {
-     "feed": "https://security.googleblog.com/feeds/posts/default?redirect=false&max-results=10"
+     "feed": "https://blog.google/security/rss/"
     },
     "type": "direct"
    },
@@ -1189,7 +1243,7 @@
    "role": null,
    "self_operated": true,
    "shadow": true,
-   "source_url": "https://security.googleblog.com/feeds/posts/default?redirect=false&max-results=10"
+   "source_url": "https://blog.google/security/rss/"
   },
   {
    "collect": {
@@ -1230,6 +1284,31 @@
    "self_operated": true,
    "shadow": true,
    "source_url": "https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=2&Site=1282&max=20"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://www.anthropic.com/news"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-ANTH",
+   "kind": "linklist",
+   "label": "newsroom",
+   "organisation": "Anthropic",
+   "parser": {
+    "base": "https://www.anthropic.com/news",
+    "id_in_title": false,
+    "item_re": "<a[^>]*href=\"(?P<link>/news/(?P<id>[a-z0-9-]+))\"[^>]*>(?P<title>.*?)</a>",
+    "min_items": 10
+   },
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.anthropic.com/news"
   }
  ]
 }

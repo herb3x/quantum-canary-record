@@ -84,6 +84,11 @@ class Engine:
                 self._log("observations.jsonl", {"t": now, "target": t["id"], "vantage": i, "sha256": hashes, "outage": str(e) or type(e).__name__})
         self.read_ok[t["id"]] = any(x is not None for x in states)
         st = self.state.setdefault(t["id"], {"confirmed": None})
+        if t.get("baseline_tag") != st.get("tag"):          # the target now reads a new address: its next reading is a first reading
+            if st["confirmed"] is not None and (t.get("baseline_tag") is not None or "tag" in st):
+                st["confirmed"] = None
+                self._log("grey.jsonl", {"t": now, "target": t["id"], "code": "baseline_reset_new_address", "tag": t.get("baseline_tag")})
+            st["tag"] = t.get("baseline_tag")
         agreed = self._confirm(t, st, states)
         if agreed is None:
             return []
