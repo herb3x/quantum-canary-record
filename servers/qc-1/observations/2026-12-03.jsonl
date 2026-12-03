@@ -2449,3 +2449,15 @@
 {"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:35:16Z","target":"N-MTCG","vantage":0}
 {"sha256":{"doc":"71ab209d4985abc21b6b96d202fa1601f6ba900f2db4ebfe665d6ace94a70bf1"},"state":"cbf7301cd5faf1b57dcefa235668b4d9824f07742e8d23b87018ef8070a07237","t":"2026-12-03T15:35:16Z","target":"N-MTCG","vantage":1}
 {"outage":"no fresh answer from www.gstatic.com","t":"2026-12-03T15:35:16Z","target":"N-MTCG","vantage":2}
+{"sha256":{"feed":"d31c78769a74bde59d07cac93bbc80d69a2369d9e6f3dcba1e68fe1ebbf24881"},"state":"25c87eecdc8f3663bbaad8606f35a4a9f32c8cc3d348102e29c87a06fa66b4b1","t":"2026-12-03T15:35:18Z","target":"N-GSEC","vantage":0}
+{"sha256":{"feed":"d31c78769a74bde59d07cac93bbc80d69a2369d9e6f3dcba1e68fe1ebbf24881"},"state":"25c87eecdc8f3663bbaad8606f35a4a9f32c8cc3d348102e29c87a06fa66b4b1","t":"2026-12-03T15:35:18Z","target":"N-GSEC","vantage":1}
+{"outage":"no fresh answer from security.googleblog.com","t":"2026-12-03T15:35:18Z","target":"N-GSEC","vantage":2}
+{"sha256":{"feed":"cd3e927fed0599657375114a9fb15231af745f66f43669e4a7b67915d8d86f93"},"state":"862cead878d8a33d4b05064873875b89410d05da7725565a4c2e066b673cd622","t":"2026-12-03T15:35:20Z","target":"N-GCLOUD","vantage":0}
+{"sha256":{"feed":"cd3e927fed0599657375114a9fb15231af745f66f43669e4a7b67915d8d86f93"},"state":"862cead878d8a33d4b05064873875b89410d05da7725565a4c2e066b673cd622","t":"2026-12-03T15:35:20Z","target":"N-GCLOUD","vantage":1}
+{"outage":"no fresh answer from cloudblog.withgoogle.com","t":"2026-12-03T15:35:20Z","target":"N-GCLOUD","vantage":2}
+{"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:35:21Z","target":"N-NSA","vantage":0}
+{"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:35:21Z","target":"N-NSA","vantage":1}
+{"outage":"no fresh answer from www.nsa.gov","t":"2026-12-03T15:35:21Z","target":"N-NSA","vantage":2}
+{"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:35:25Z","target":"N-NSA","vantage":0}
+{"sha256":{"feed":"57741cd52841c1d66c2eeaca08267653c8105c9e8e11b1ea646dad09abdd0288"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:35:25Z","target":"N-NSA","vantage":1}
+{"sha256":{"feed":"8340fcd4d056eb8e4b46bb394eb5682fb4a76b228ca5cfab801426974ac2264d"},"state":"0ad3ab27b88a910ead2c2cf144c60083287c8488fc29a64fd643a8a421c60aaf","t":"2026-12-03T15:35:25Z","target":"N-NSA","vantage":2}
