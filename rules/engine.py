@@ -3,7 +3,9 @@ Deterministic: output depends only on (configuration, stored state, inputs, the 
 import json, os, hashlib, collections
 from .parse import PARSERS, BadData
 from .feeds import parse_feed
+from .newsrc import PARSERS as NEW_PARSERS
 PARSERS["feed"] = parse_feed
+PARSERS.update(NEW_PARSERS)
 from .rules import classify, PUBLIC, PRIORITY
 from .alert import Feed, digest, canonical, sentence, render
 from . import words
@@ -19,6 +21,13 @@ def _freshness(state):
     if state["kind"] == "dnskey":
         return state.get("sig_inception", 0)
     return 0
+
+def _would_say(t, code, detail):
+    """The sentence an alert would have carried, for the private log. Never raises."""
+    try:
+        return sentence(code, dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role")))
+    except Exception:
+        return None
 
 class Engine:
     def __init__(self, cfg, workdir, signing_key, sink, rule_digest):
@@ -88,7 +97,7 @@ class Engine:
         old, new = st["confirmed"], agreed
         if t["kind"] == "certset":
             merged = dict(old["cas"]); merged.update(new["cas"]); new = dict(new, cas=merged)
-        if t["kind"] == "feed":                      # posts that scroll off the feed stay known
+        if t["kind"] in ("feed", "linklist"):        # posts that scroll off the feed stay known
             merged = dict(new["entries"]); merged.update(old["entries"]); new = dict(new, entries=merged)
         if digest(old) == digest(new):
             return []
@@ -97,17 +106,25 @@ class Engine:
         emitted, public = [], []
         for o, detail in found:
             tier, code = classify(o)
+            if tier in PUBLIC and t.get("shadow"):
+                # Private-log target: record what the rules would have posted, and post nothing. (New sources, 2 Dec 2026)
+                self._log("grey.jsonl", {"t": now, "target": t["id"], "shadow": True, "tier": tier, "code": code,
+                                         "would_say": _would_say(t, code, detail), "detail": detail})
+                continue
             (public if tier in PUBLIC else emitted).append((tier, code, o, detail))
         public.sort(key=lambda x: PRIORITY[x[0]])
         for i, (tier, code, o, detail) in enumerate(public):
-            if i > 0 and t["kind"] != "feed":
+            if i > 0 and t["kind"] not in ("feed", "linklist"):
                 self._log("grey.jsonl", {"t": now, "target": t["id"], "code": code, "suppressed_by": public[0][1]}); continue
             out = self._publish(t, tier, code, o, detail, now, ev, old, new)
             if out:
                 emitted.append(out)
         for x in emitted:
             if isinstance(x, tuple):
-                self._log("grey.jsonl", {"t": now, "target": t["id"], "tier": x[0], "code": x[1]})
+                rec = {"t": now, "target": t["id"], "tier": x[0], "code": x[1]}
+                if t.get("shadow"):
+                    rec["detail"] = x[3]                     # new sources keep what changed in the private log
+                self._log("grey.jsonl", rec)
                 if x[1] == "recogniser_gap":
                     self.sink.operational("%s: unrecognised algorithm identifier at %s; recogniser needs a new version" % (now, t["id"]))
         return [x for x in emitted if isinstance(x, dict)]
@@ -139,7 +156,7 @@ class Engine:
     def _diff(self, t, old, new, now):
         base = {"self_operated": t["self_operated"], "evidence_class": t["evidence_class"], "date": now[:10], "commitment": t.get("commitment")}
         res = []
-        if t["kind"] in ("certset", "jwks", "dnskey", "rootstore"):
+        if t["kind"] in ("certset", "jwks", "dnskey", "rootstore", "keyfile"):
             a = self._active(old, now) if t["kind"] == "certset" else old["keys"]
             b = self._active(new, now) if t["kind"] == "certset" else new["keys"]
             if t["kind"] == "certset":
@@ -176,7 +193,56 @@ class Engine:
             fam = lambda s: sorted({v["family"] for v in s["permitted"].values()})
             pq = lambda s: {v["name"] for v in s["permitted"].values() if v["family"] in ("pq", "hybrid")}
             res.append((dict(base, kind="policy", before=fam(old), after=fam(new)), {"added_pq": sorted(pq(new) - pq(old))}))
-        elif t["kind"] == "feed":
+        elif t["kind"] == "ccadb":
+            for store in t["parser"].get("stores", ["Apple", "Google Chrome", "Microsoft", "Mozilla"]):
+                inc = lambda s: {h: v for h, v in s["roots"].items() if v["stores"].get(store) == "Included"}
+                a, b = inc(old), inc(new)
+                if set(a) != set(b):
+                    fam = lambda s: sorted({v["family"] for v in s.values()})
+                    grp = lambda s: sorted({v["group"] for v in s.values() if v["family"] == "classical"})
+                    pqn = lambda s: sorted({v["name"] for v in s.values() if v["family"] in ("pq", "hybrid")})
+                    o = dict(base, kind="posture", before=fam(a), after=fam(b), groups_before=grp(a), groups_after=grp(b), evidence_class="tls-attested")
+                    res.append((o, {"store": store, "added_pq": sorted(set(pqn(b)) - set(pqn(a))) or pqn(b), "classical_groups": grp(b) or grp(a),
+                                    "removed_groups": sorted(set(grp(a)) - set(grp(b))), "after_names": pqn(b) or grp(b), "after_groups": grp(b),
+                                    "added": sorted(set(b) - set(a))[:20], "removed": sorted(set(a) - set(b))[:20], "planned_raw": None}))
+            seen = lambda s: {h for h, v in s["roots"].items() if v["family"] != "classical"}
+            for h in sorted(seen(new) - seen(old)):                  # a non-classical root listed anywhere, whatever its status
+                v = new["roots"][h]
+                res.append(({"kind": "registry_change", "what": "non_classical_root_listed"}, {"sha256": h, "owner": v["owner"], "name": v["name"], "stores": v["stores"]}))
+        elif t["kind"] == "signerset":
+            for bid in sorted(set(old["signers"]) | set(new["signers"])):
+                a, b = old["signers"].get(bid), new["signers"].get(bid)
+                if a == b:
+                    continue
+                res.append(({"kind": "trust_program", "before": a, "after": b},
+                             {"base_id": bid, "name": (b or a)["name"], "operator": (b or a)["operator"], "before": a, "after": b}))
+            if old.get("version") != new.get("version"):
+                res.append(({"kind": "registry_change", "what": "version"}, {"before": old.get("version"), "after": new.get("version")}))
+        elif t["kind"] == "crsproto":
+            for what in ("version", "top_level"):
+                if old[what] != new[what]:
+                    res.append(({"kind": "registry_change", "what": what}, {"before": old[what], "after": new[what]}))
+            mtc = lambda s: {h: v for h, v in s["anchors"].items() if v["list"] == "mtc_anchors"}
+            for h in sorted(set(mtc(new)) - set(mtc(old))):
+                res.append(({"kind": "registry_change", "what": "mtc_anchor_added"}, {"log": h, "tls_trust_anchor": new["anchors"][h].get("tls_trust_anchor")}))
+            if old["anchors"] != new["anchors"]:
+                res.append(({"kind": "registry_change", "what": "anchors"},
+                            {"added": sorted(set(new["anchors"]) - set(old["anchors"])), "removed": sorted(set(old["anchors"]) - set(new["anchors"])),
+                             "changed": sorted(h for h in set(old["anchors"]) & set(new["anchors"]) if old["anchors"][h] != new["anchors"][h])}))
+        elif t["kind"] == "bipindex":
+            for n in sorted(set(old["bips"]) | set(new["bips"]), key=int):
+                a, b = old["bips"].get(n), new["bips"].get(n)
+                if a == b:
+                    continue
+                if a is None:
+                    res.append(({"kind": "new_document"}, {"item": "BIP-" + n, "title": b["title"], "status": b["status"]}))
+                elif b is None:
+                    res.append(({"kind": "registry_change", "what": "bip_removed"}, {"item": "BIP-" + n, "title": a["title"]}))
+                elif a["status"] != b["status"]:
+                    res.append(({"kind": "status", "before": a["status"], "after": b["status"]}, {"item": "BIP-" + n, "status": b["status"], "title": b["title"]}))
+                else:
+                    res.append(({"kind": "registry_change", "what": "bip_entry"}, {"item": "BIP-" + n, "before": a, "after": b}))
+        elif t["kind"] in ("feed", "linklist"):
             for eid in sorted(set(new["entries"]) - set(old["entries"])):
                 x = new["entries"][eid]
                 res.append(({"kind": "feed_post", "level": x["level"], "publish": t.get("publish", False)},
@@ -186,6 +252,7 @@ class Engine:
         return res
 
     def _publish(self, t, tier, code, o, detail, now, ev, old, new):
+        assert not t.get("shadow"), "a shadow target must never reach the publisher"
         # An alert is identified by what changed, not by the exact before/after states: a source whose servers disagree
         # (seen live: Microsoft's key list flips between copies mid-rotation) must not post the same change twice.
         what = {k: v for k, v in o.items() if k not in ("date", "commitment")}

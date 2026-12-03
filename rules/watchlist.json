@@ -6,6 +6,38 @@
  },
  "evidence_base": "https://github.com/herb3x/quantum-canary-record/tree/main/alerts",
  "feed_url": "https://github.com/herb3x/quantum-canary-record/blob/main/record/feed.jsonl",
+ "page_store": {
+  "backfill": 3,
+  "cite_from": [
+   "N-NSA",
+   "N-WH",
+   "N-OMB"
+  ],
+  "cite_hosts": [
+   "cisa.gov",
+   "media.defense.gov"
+  ],
+  "follow": [
+   "F-LE",
+   "F-MS",
+   "F-CF",
+   "F-NIST",
+   "F-NCSC",
+   "F-GOOG",
+   "F-OAI",
+   "N-WH",
+   "N-OMB",
+   "N-NIST8547",
+   "N-GSEC",
+   "N-GCLOUD",
+   "N-NSA"
+  ],
+  "host_gap": 5.0,
+  "refetch": [
+   21600,
+   151200
+  ]
+ },
  "rule_version": "1.2.0-draft",
  "targets": [
   {
@@ -873,6 +905,331 @@
    "role": null,
    "self_operated": true,
    "source_url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/chromium/chromium/main/components/update_client/request_sender.cc"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-CUP",
+   "kind": "keyfile",
+   "label": "Chrome's update-signing key (in Chrome's public code)",
+   "organisation": "Google Chrome",
+   "parser": {
+    "must_contain": "Cup"
+   },
+   "role": "signing Chrome's update responses",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/update_client/request_sender.cc"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/chromium/chromium/main/components/network_time/network_time_tracker.cc"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-TIME",
+   "kind": "keyfile",
+   "label": "Chrome's network-time signing key (in Chrome's public code)",
+   "organisation": "Google Chrome",
+   "parser": {
+    "must_contain": "kPubKey"
+   },
+   "role": "signing Chrome's secure time answers",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/network_time/network_time_tracker.cc"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/chromium/chromium/main/components/variations/variations_seed_store.cc"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-SEED",
+   "kind": "keyfile",
+   "label": "Chrome's experiment-configuration signing keys (in Chrome's public code)",
+   "organisation": "Google Chrome",
+   "parser": {
+    "must_contain": "kPublicKey"
+   },
+   "role": "signing Chrome's experiment configuration",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/variations/variations_seed_store.cc"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/root_store.textproto"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-CRS",
+   "kind": "crsproto",
+   "label": "Chrome root store index (root_store.textproto)",
+   "organisation": "Google Chrome",
+   "parser": {
+    "min_anchors": 50
+   },
+   "role": "trust anchors",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/root_store.textproto"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/signer_set.textproto"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-MTC",
+   "kind": "signerset",
+   "label": "Chrome's Merkle Tree Certificate signer list (in Chrome's public code)",
+   "organisation": "Google Chrome",
+   "parser": {},
+   "role": "post-quantum web certificates",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/signer_set.textproto"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://www.gstatic.com/mtcs/cosigners/v1/cosigners.json"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-MTCG",
+   "kind": "signerset",
+   "label": "Chrome's Merkle Tree Certificate signer list (gstatic)",
+   "organisation": "Google Chrome",
+   "parser": {},
+   "role": "post-quantum web certificates",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.gstatic.com/mtcs/cosigners/v1/cosigners.json"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "doc": "https://raw.githubusercontent.com/bitcoin/bips/master/README.mediawiki"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-BIP",
+   "kind": "bipindex",
+   "label": "The Bitcoin improvement proposals index",
+   "organisation": "Bitcoin",
+   "parser": {
+    "always": [
+     360,
+     361
+    ],
+    "min_rows": 100
+   },
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://raw.githubusercontent.com/bitcoin/bips/master/README.mediawiki"
+  },
+  {
+   "collect": {
+    "pace": "slow",
+    "resources": {
+     "csv": "https://ccadb.my.salesforce-sites.com/ccadb/RootCACertificatesIncludedByRSReportCSV"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-CCADB",
+   "kind": "ccadb",
+   "label": "The shared root-store database (CCADB)",
+   "organisation": "CCADB",
+   "parser": {
+    "min_rows": 100
+   },
+   "role": "trusted roots",
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.ccadb.org/resources"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "feed": "https://www.whitehouse.gov/presidential-actions/feed/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-WH",
+   "kind": "feed",
+   "label": "presidential actions",
+   "organisation": "The White House",
+   "parser": {},
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.whitehouse.gov/presidential-actions/feed/"
+  },
+  {
+   "collect": {
+    "pace": "slow",
+    "resources": {
+     "doc": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-EO",
+   "kind": "document",
+   "label": "Executive Order 14412",
+   "milestones": {
+    "D-US-1": "post-quantum key establishment for high-value and high-impact federal systems",
+    "D-US-2": "post-quantum digital signatures for high-value and high-impact federal systems"
+   },
+   "organisation": "The White House",
+   "parser": {
+    "alt_text": false,
+    "anchors": {
+     "D-US-1": "use PQC for key establishment by (?P<d>[A-Z][a-z]+ \\d{1,2}, 20\\d\\d)",
+     "D-US-2": "use PQC for digital signatures by (?P<d>[A-Z][a-z]+ \\d{1,2}, 20\\d\\d)"
+    },
+    "min_chars": 2000,
+    "must_contain": "Executive Order 14412"
+   },
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"
+  },
+  {
+   "collect": {
+    "pace": "slow",
+    "resources": {
+     "doc": "https://www.whitehouse.gov/omb/information-resources/guidance/memoranda/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-OMB",
+   "kind": "linklist",
+   "label": "memoranda list",
+   "organisation": "US Office of Management and Budget",
+   "parser": {
+    "item_re": "<a href=\"(?P<link>[^\"]+)\">\\s*(?P<id>M-\\d\\d-\\d\\d)\\s+(?P<title>[^<]+)</a>",
+    "min_items": 20
+   },
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.whitehouse.gov/omb/information-resources/guidance/memoranda/"
+  },
+  {
+   "collect": {
+    "pace": "slow",
+    "resources": {
+     "doc": "https://csrc.nist.gov/pubs/ir/8547/final"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-NIST8547",
+   "kind": "linklist",
+   "label": "NIST IR 8547 (transition to post-quantum cryptography): document history",
+   "organisation": "NIST",
+   "parser": {
+    "item_re": "(?P<id>\\d\\d/\\d\\d/\\d\\d):\\s*<(?:a|span)[^>]*id=\"pub-history-link-\\d+\"[^>]*>(?P<title>[^<]+)</",
+    "min_items": 1
+   },
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://csrc.nist.gov/pubs/ir/8547/final"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "feed": "https://security.googleblog.com/feeds/posts/default?redirect=false&max-results=10"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-GSEC",
+   "kind": "feed",
+   "label": "security blog",
+   "organisation": "Google",
+   "parser": {},
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://security.googleblog.com/feeds/posts/default?redirect=false&max-results=10"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "feed": "https://cloudblog.withgoogle.com/products/identity-security/rss/"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-GCLOUD",
+   "kind": "feed",
+   "label": "security blog",
+   "organisation": "Google Cloud",
+   "parser": {},
+   "publish": true,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://cloudblog.withgoogle.com/products/identity-security/rss/"
+  },
+  {
+   "collect": {
+    "pace": "page",
+    "resources": {
+     "feed": "https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=2&Site=1282&max=20"
+    },
+    "type": "direct"
+   },
+   "evidence_class": "tls-attested",
+   "id": "N-NSA",
+   "kind": "feed",
+   "label": "press releases and statements",
+   "organisation": "NSA",
+   "parser": {},
+   "publish": false,
+   "role": null,
+   "self_operated": true,
+   "shadow": true,
+   "source_url": "https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=2&Site=1282&max=20"
   }
  ]
 }

@@ -75,6 +75,16 @@ def classify(o):
         if not o.get("publish", False):
             return ("grey", "feed_match_shadow")
         return ("new_post", "N1_post_matches_watch_list")
+    if k == "trust_program":
+        # Proposal (New sources, 2 Dec 2026; not in rule table v1.2): a post-quantum trust programme lists an issuer
+        # in a realm that is not test-only. Only ever evaluated for shadow targets until HQ adopts it.
+        from .newsrc import realm_is_trusted
+        a, b = o.get("before"), o.get("after")
+        if b and b.get("type") == "ISSUER" and realm_is_trusted(b.get("realm")) and not (a and realm_is_trusted(a.get("realm"))):
+            return ("migration_milestone", "M6_pq_programme_issuer_trusted")
+        return ("grey", "trust_program_change")
+    if k == "registry_change":
+        return ("grey", "registry_change_" + str(o.get("what", "other")))
     if k == "new_document":
         return ("grey", "new_document_not_tracked")
     if k == "correlation":
