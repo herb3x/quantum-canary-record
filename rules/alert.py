@@ -242,6 +242,8 @@ def first_line(a):
         op = f.get("operator") or (f.get("after") or {}).get("operator")
         return _first10("MIGRATION MILESTONE: Chrome moved %s post-quantum certificate issuer out of test-only" % ((_pos(op)) if op else "a"),
                       "MIGRATION MILESTONE: Chrome moved a post-quantum certificate issuer out of test-only")
+    if code == "J_text_judge":                               # a text alert: the line the templates made from the judges' checked fields
+        return f["line"]
     if code == "correction":
         return "CORRECTION: alert %s about %s was wrong" % (a["corrects"], re.sub(r"^The ", "the ", org))
     raise KeyError(code)
@@ -249,9 +251,12 @@ def first_line(a):
 def render(a, feed_url, evidence_base):
     """The Telegram text for a record entry. Entries made with the step 10f layout (layout "10f") are the first line, then
     the word Source linking to the alert's page in the public record. Every earlier entry renders exactly as it was posted."""
+    if a.get("type") == "reset":                             # the record's first entry after a reset: said in the record, never posted
+        return Msg(a["what_changed"])
     if a.get("layout") == "10f":
         m = Msg("%s\nSource" % first_line(a))
-        m.link = "%s/%s" % (evidence_base, a["id"])
+        # Key and certificate alerts: Source is the alert's page in the public record. Text alerts: Source is the page itself.
+        m.link = a["source_url"] if a.get("rule") == "J_text_judge" and a.get("source_url") else "%s/%s" % (evidence_base, a["id"])
         return m
     if "facts" not in a:
         return _render_v1(a, feed_url, evidence_base)
@@ -293,10 +298,16 @@ class Feed:
     def has(self, dedupe):
         return any(e.get("dedupe") == dedupe for e in self.entries)
 
+    def numbers_from(self, body=None):
+        """A record reset at launch keeps counting alert numbers where the archived record stopped, so no number is ever
+        used for two different alerts. Its first entry says where (numbers_from)."""
+        first = self.entries[0] if self.entries else body
+        return int(first.get("numbers_from") or 0) if first and first.get("type") == "reset" else 0
+
     def append(self, body, year):
         body = dict(body)
         body["seq"] = len(self.entries) + 1
-        body["id"] = "QC-%s-%04d%s" % (year, body["seq"], self.suffix)
+        body["id"] = "QC-%s-%04d%s" % (year, body["seq"] + self.numbers_from(body), self.suffix)
         if self.signer:
             body["signer"] = self.signer
         body["prev_hash"] = digest(self.entries[-1]) if self.entries else "0" * 64

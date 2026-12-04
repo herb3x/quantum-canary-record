@@ -402,6 +402,6 @@ class Member:
         if self.role != "poster" or self.killed():
             return
         for e in self.engine.feed.entries:
-            if e["id"] not in self.posted and e["id"] not in self.pending and e.get("type") != "also_posted_as":
+            if e["id"] not in self.posted and e["id"] not in self.pending and e.get("type") not in ("also_posted_as", "reset"):
                 if self._post_entry(e, render(e, self.cfg["feed_url"], self.cfg["evidence_base"]), e.get("corrects")) is False:
                     break                                    # Telegram is refusing: try again next round, do not queue up slow calls

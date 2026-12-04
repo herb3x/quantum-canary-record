@@ -306,8 +306,38 @@ class Engine:
             return None
         return {"value": v["raw"], "milestone": wording, "date_id": did}
 
+    JUDGE_TIERS = {"AHEAD OF SCHEDULE": "ahead_of_schedule", "NEW DEADLINE": "new_deadline", "MIGRATION MILESTONE": "migration_milestone",
+                   "CALL TO MOVE TO POST-QUANTUM NOW": "call_to_migrate_now"}
+
+    def publish_judge(self, e, now):
+        """A text alert the model judge decided (both judges agree, every check passed, the templates gave a line). It goes
+        into the signed record like any other alert, with the page text it rests on as evidence, and to the channel.
+        Called only by the posting thread, only when public posting is on and the stop switch is off."""
+        if os.path.exists(self.sink.kill):
+            return None
+        dedupe = digest({"judge_line": e["line"]})
+        if self.feed.has(dedupe) or any((x.get("facts") or {}).get("page_key") == e.get("page_key") for x in self.feed.entries
+                                        if x.get("rule") == "J_text_judge" and e.get("page_key")):
+            return None                                        # the same line, or the same page (two servers, worded differently)
+        h = self._store(e["text"].encode("utf-8"))
+        body = {"type": self.JUDGE_TIERS[e["label"]], "code": "J", "rule": "J_text_judge", "organisation": e["publisher"], "target_id": e.get("target"),
+                "role": None, "before": None, "after": None, "schedule": None, "what_changed": e["line"],
+                "facts": {"words": {"org": e["publisher"]}, "line": e["line"], "label": e["label"], "headline": e["headline"], "page_key": e.get("page_key"),
+                          "page_title": e.get("title"), "page_url": e.get("url"),
+                          "judge": {"models": e["models"], "instructions": e["prompt"], "score_table": e["score_table"], "score": e.get("score"),
+                                    "A": e["a"], "B": e["b"], "both": e["a_type"]}},
+                "evidence": [{"sha256": {"page_text": h}}], "evidence_class": "text-judged", "source_url": e.get("url"),
+                "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
+                "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe, "layout": "10f"}
+        a = self.feed.append(body, now[:4])
+        self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
+        return a
+
     def correct(self, alert_id, what_was_wrong, now, said=None):
-        """said: what the wrong alert said, as one clause ('Microsoft published a post titled "..."'); defaults to its first line."""
+        """said: what the wrong alert said, as one clause ('Microsoft published a post titled "..."'); defaults to its first line.
+        The same correction is never made twice (servers that take over later find it in the record)."""
+        if self.feed.has(digest({"corrects": alert_id, "why": what_was_wrong})):
+            return None
         orig = next(e for e in self.feed.entries if e["id"] == alert_id)
         if said is None and orig.get("rule") == "N1_post_matches_watch_list":
             said = '%s published a post titled "%s"' % (orig["organisation"], (orig.get("facts") or {}).get("title", ""))
