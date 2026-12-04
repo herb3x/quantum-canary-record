@@ -151,3 +151,12 @@
 {"outage":"no fresh answer from csrc.nist.gov","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":0}
 {"sha256":{"doc":"0f453a2e1b25511e0c26dfc5c2ab85e1c139067840adfe2b92ec636318fa2493"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":1}
 {"sha256":{"doc":"319f98e645c4799b99b279ffd93516e449b145d75ccabecb7d4028742b85c715"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":2}
+{"outage":"no fresh answer from csrc.nist.gov","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":0}
+{"outage":"no fresh answer from csrc.nist.gov","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":1}
+{"sha256":{"doc":"319f98e645c4799b99b279ffd93516e449b145d75ccabecb7d4028742b85c715"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":2}
+{"outage":"no fresh answer from csrc.nist.gov","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":0}
+{"sha256":{"doc":"983bfc402a40539ca0af0ffefb51ef5ae9693c5a775181bcfd34c3fc61aef05c"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":1}
+{"sha256":{"doc":"319f98e645c4799b99b279ffd93516e449b145d75ccabecb7d4028742b85c715"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:59Z","target":"N-NIST8547","vantage":2}
+{"sha256":{"doc":"af4267256edc748b5bed2b6e2b92c34f314de0d3e08a79b604205ceb698d32f9"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:30:00Z","target":"N-NIST8547","vantage":0}
+{"sha256":{"doc":"983bfc402a40539ca0af0ffefb51ef5ae9693c5a775181bcfd34c3fc61aef05c"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:30:00Z","target":"N-NIST8547","vantage":1}
+{"sha256":{"doc":"319f98e645c4799b99b279ffd93516e449b145d75ccabecb7d4028742b85c715"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:30:00Z","target":"N-NIST8547","vantage":2}
