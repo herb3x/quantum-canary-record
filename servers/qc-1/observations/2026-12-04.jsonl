@@ -148,3 +148,6 @@
 {"sha256":{"feed":"c7dadcf677c1699854bc24c65101a79cf515fb912575d31a0127deb5adea03e0"},"state":"63adc7372608451c5ab0c095cb4cb30d7f2c5852f282fa42aef115484abf1a43","t":"2026-12-04T16:24:49Z","target":"F-OAI","vantage":0}
 {"sha256":{"feed":"223a38527255ab3de1fade8806328d5a3ba5ea4d09135c4b200b5cfe01eb647f"},"state":"63adc7372608451c5ab0c095cb4cb30d7f2c5852f282fa42aef115484abf1a43","t":"2026-12-04T16:24:49Z","target":"F-OAI","vantage":1}
 {"sha256":{"feed":"c5d7887bb607d038b6c4bce61c0e63f2eca839f316cd6712af8af568992d4b32"},"state":"63adc7372608451c5ab0c095cb4cb30d7f2c5852f282fa42aef115484abf1a43","t":"2026-12-04T16:24:49Z","target":"F-OAI","vantage":2}
+{"outage":"no fresh answer from csrc.nist.gov","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":0}
+{"sha256":{"doc":"0f453a2e1b25511e0c26dfc5c2ab85e1c139067840adfe2b92ec636318fa2493"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":1}
+{"sha256":{"doc":"319f98e645c4799b99b279ffd93516e449b145d75ccabecb7d4028742b85c715"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-04T16:29:45Z","target":"N-NIST8547","vantage":2}
