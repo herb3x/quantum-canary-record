@@ -1,5 +1,5 @@
 """Alert object, signed hash-chained feed, and the Telegram rendering (spec section 6)."""
-import json, hashlib, base64, os
+import json, hashlib, base64, os, re
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 HEADER = {"emergency": "EMERGENCY", "ahead_of_schedule": "AHEAD OF SCHEDULE", "migration_milestone": "MIGRATION MILESTONE",
@@ -184,8 +184,75 @@ def _body(a):
         return ("CORRECTION: alert %s about %s was wrong" % (a["corrects"], org), "%s said %s. That was wrong: %s" % (a["corrects"], f["said"], f["why"]))
     raise KeyError(code)
 
+class Msg(str):
+    """A message text whose last word, "Source", is a link (Telegram draws it as a link; the text itself stays plain)."""
+    link = None
+
+def _first10(line, fallback):
+    """The step 10f line is the whole message, so the old 100-character preview limit is not applied: two approved
+    lines (a certificate authority key under its root) are longer. A fallback is used only past 220 characters
+    (Telegram allows 4,096); every line the live sources can produce is shorter (tests/test_alert_text.py)."""
+    return line if len(line) <= 220 else fallback
+
+def first_line(a):
+    """The final first lines for key and certificate alerts (Alert quality, step 10f, approved by Harvey 4 Dec 19:16):
+    label and headline, each algorithm family tagged, certificate authority keys named with their root."""
+    f, w, code = a["facts"], a["facts"]["words"], a["rule"]
+    org = w["org"]
+    tag = lambda names: _list([_old(n) for n in names])
+    if code == "E1_compromise_coded_revocation":
+        m = _CN.search(f["ca_name"]); ca = m.group(1).strip() if m else f["ca_name"]
+        return _first10("EMERGENCY: %s says the secret key of its certificate authority %s may have been exposed" % (org, ca),
+                      "EMERGENCY: %s says the secret key of one of its certificate authorities may have been exposed" % org)
+    if code == "E2_classical_removed_no_overlap":
+        subj, has, noun = _subject(w, f)
+        return _first10("EMERGENCY: %s %s are now post-quantum only; %s removed with no overlap" % (_pos(org), _pl(noun), tag(f["removed_groups"])),
+                      "EMERGENCY: %s removed all keys that are not quantum-safe, with no overlap" % org)
+    if code == "A1_date_moved_earlier":
+        what = "post-quantum target" if w.get("one_milestone") else "post-quantum date"
+        return _first10("AHEAD OF SCHEDULE: %s moved its %s from %s to %s" % (org, what, f["old_raw"], f["new_raw"]),
+                      "AHEAD OF SCHEDULE: %s moved a post-quantum date earlier" % org)
+    if code == "A2_action_before_window":
+        subj, has, noun = _subject(w, f)
+        return _first10("AHEAD OF SCHEDULE: %s added a post-quantum %s before its %s date" % (org, noun, f["planned_raw"]),
+                      "AHEAD OF SCHEDULE: %s added a post-quantum key before its published date" % org)
+    if code == "M1_pq_added":
+        subj, has, noun = _subject(w, f)
+        return _first10("MIGRATION MILESTONE: %s added a post-quantum %s" % (org, noun),
+                      "MIGRATION MILESTONE: %s added a post-quantum key" % org)
+    if code in ("M2_classical_removed", "M2_classical_removed_no_overlap"):
+        subj, has, noun = _subject(w, f)
+        gone = f["removed_groups"]
+        return _first10("MIGRATION MILESTONE: %s no longer has %s" % (org, ("%s %s" % (_a(tag(gone)), noun)) if len(gone) == 1 else "%s %s" % (tag(gone), _pl(noun))),
+                      "MIGRATION MILESTONE: %s no longer has a key that is not quantum-safe" % org)
+    if code == "M3_policy_permits_pq":
+        return "MIGRATION MILESTONE: %s now allow post-quantum signatures" % w.get("first", org)
+    if code == "M4_status_deployed":
+        return 'MIGRATION MILESTONE: %s now marked "%s"' % (w.get("first", f["item"]), f["status"])
+    if code == "M5_first_date_published":
+        ms = (w.get("milestones") or {}).get(f.get("date_id"))
+        return _first10("NEW DEADLINE: %s published a date for %s: %s" % (org, ms, f["new_raw"]) if ms else
+                      'NEW DEADLINE: %s published a date for "%s": %s' % (org, f["milestone"], f["new_raw"]),
+                      "NEW DEADLINE: %s published a new post-quantum date: %s" % (org, f["new_raw"]))
+    if code == "C1_family_retired":
+        subj, has, noun = _subject(w, f)
+        return _first10("ALGORITHM CHANGE, NOT POST-QUANTUM: %s dropped %s from its %s" % (org, tag(f["removed_groups"]), _pl(noun)),
+                      "ALGORITHM CHANGE, NOT POST-QUANTUM: %s dropped %s" % (org, tag(f["removed_groups"])))
+    if code == "M6_pq_programme_issuer_trusted":            # shadow sources only today (New sources); written so a later switch-on cannot fail
+        op = f.get("operator") or (f.get("after") or {}).get("operator")
+        return _first10("MIGRATION MILESTONE: Chrome moved %s post-quantum certificate issuer out of test-only" % ((_pos(op)) if op else "a"),
+                      "MIGRATION MILESTONE: Chrome moved a post-quantum certificate issuer out of test-only")
+    if code == "correction":
+        return "CORRECTION: alert %s about %s was wrong" % (a["corrects"], re.sub(r"^The ", "the ", org))
+    raise KeyError(code)
+
 def render(a, feed_url, evidence_base):
-    """The Telegram text for a record entry. Entries made before the approved texts (no 'facts') keep the old layout."""
+    """The Telegram text for a record entry. Entries made with the step 10f layout (layout "10f") are the first line, then
+    the word Source linking to the alert's page in the public record. Every earlier entry renders exactly as it was posted."""
+    if a.get("layout") == "10f":
+        m = Msg("%s\nSource" % first_line(a))
+        m.link = "%s/%s" % (evidence_base, a["id"])
+        return m
     if "facts" not in a:
         return _render_v1(a, feed_url, evidence_base)
     w = a["facts"]["words"]

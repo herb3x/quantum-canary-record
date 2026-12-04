@@ -288,6 +288,8 @@ class Engine:
                 "evidence": ev, "evidence_class": t["evidence_class"], "source_url": detail.get("link") or t["source_url"],
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe}
+        if code != "N1_post_matches_watch_list":           # retired (step 10f); kept only so an old entry still renders as posted
+            body["layout"] = "10f"
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a
@@ -316,7 +318,7 @@ class Engine:
                 "schedule": None, "evidence": [], "evidence_class": orig["evidence_class"], "source_url": orig["source_url"],
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest, "confirmed_utc": now, "published_utc": now,
                 "corrects": alert_id, "dedupe": digest({"corrects": alert_id, "why": what_was_wrong}),
-                "facts": {"said": said, "why": what_was_wrong, "words": (orig.get("facts") or {}).get("words") or {"org": orig["organisation"]}}}
+                "facts": {"said": said, "why": what_was_wrong, "words": (orig.get("facts") or {}).get("words") or {"org": orig["organisation"]}}, "layout": "10f"}
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]), reply_to=alert_id)
         return a

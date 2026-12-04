@@ -72,9 +72,9 @@ def classify(o):
     if k == "feed_post":
         if o.get("level") not in ("title", "body"):
             return ("grey", "feed_post_no_match")
-        if not o.get("publish", False):
-            return ("grey", "feed_match_shadow")
-        return ("new_post", "N1_post_matches_watch_list")
+        # "NEW POST FROM" is dropped (Alert quality step 10f, Harvey 4 Dec 19:16): the model judge's text alerts replace it.
+        # A matching post is logged privately, whatever the feed's publish setting.
+        return ("grey", "feed_match_shadow")
     if k == "trust_program":
         # Proposal (New sources, 2 Dec 2026; not in rule table v1.2): a post-quantum trust programme lists an issuer
         # in a realm that is not test-only. Only ever evaluated for shadow targets until HQ adopts it.
