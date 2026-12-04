@@ -94,3 +94,6 @@
 {"outage":"no fresh answer from security.googleblog.com","t":"2026-12-04T09:49:35Z","target":"D-CHROME","vantage":0}
 {"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-04T09:49:35Z","target":"D-CHROME","vantage":1}
 {"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-04T09:49:35Z","target":"D-CHROME","vantage":2}
+{"sha256":{"doc":"3a55e35a02108889f4e3e6295234e9b010504dfaeb53adfe9cbd18e5ee3f74f3"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-04T10:21:36Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-04T10:21:36Z","target":"D-CHROME","vantage":1}
+{"sha256":{"doc":"f125de20e74b3d7155ac92eda67cbbe2c8470f873168839d0061d6788a779d77"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-04T10:21:36Z","target":"D-CHROME","vantage":2}
