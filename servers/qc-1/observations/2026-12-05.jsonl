@@ -4994,3 +4994,13 @@
 {"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"6adf10c2170cd7886ad751d01d546426d374df1395280e28d1051736ee22d7dc"},"state":"79882f52c995a9ecdbf0792c0753d79fbfced97993fa9dc5b10ab16127db76db","t":"2026-12-05T14:04:08Z","target":"K-14","vantage":0}
 {"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"1522cb9e13c6417f0347c9e584b95f24d1cf8745835bca1f3f349be9d79ddf0f"},"state":"dc9fef31d2ceaefd90c576bbf2fbdf6bfc674d0ce889f8a5ad020c4f81a43280","t":"2026-12-05T14:04:08Z","target":"K-14","vantage":1}
 {"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"6adf10c2170cd7886ad751d01d546426d374df1395280e28d1051736ee22d7dc"},"state":"79882f52c995a9ecdbf0792c0753d79fbfced97993fa9dc5b10ab16127db76db","t":"2026-12-05T14:04:08Z","target":"K-14","vantage":2}
+{"known_sha256":"daf84f71b7c5eacebcafcab20b88ddf50113bde7dac7be734dca41d4057f73f1","state_sha256":"a05140942fdffed487ff872db8a2396c61d577a0fe92a507d3fb6714703ecc60","t":"2026-12-05T14:35:38Z","tenure":25}
+{"sha256":{"bundle":"80cb266b1455286198c53560bb5a1d7fd6faa00d1bc6dd4f72538e43a9688be8","crl":"9b18990c2bcc6bd28db2ea7a125c56f83a0fe6956d71e77fe918c3f8c028ad14"},"state":"1b430907289a7a78762a77a0fb2b8853da0d0a6a7d1cbe25c78000a59c523c9b","t":"2026-12-05T14:35:38Z","target":"K-02-R1","vantage":0}
+{"outage":"no revocation list fetched","t":"2026-12-05T14:35:38Z","target":"K-02-R1","vantage":1}
+{"outage":"server not heard","t":"2026-12-05T14:35:38Z","target":"K-02-R1","vantage":2}
+{"sha256":{"bundle":"229d33bf2d1dd6d3d96e6268b0657a7a11aecd026e722490952f2d127eb4ee5e","crl":"944d9dd37fb437f00db08c263209563ea634206bab579af892b726beffef3375"},"state":"22e32f2e155f6e2da614ec7be48635dccc03a9bd46c838410bce27c4c666d76d","t":"2026-12-05T14:35:38Z","target":"K-02-R2","vantage":0}
+{"outage":"no revocation list fetched","t":"2026-12-05T14:35:38Z","target":"K-02-R2","vantage":1}
+{"outage":"server not heard","t":"2026-12-05T14:35:38Z","target":"K-02-R2","vantage":2}
+{"sha256":{"bundle":"f16ae8e0b43c2c3352dd7e6af3a9cf5e9d3b56ca0937f3e30cf088d80f904c3d","crl":"f8348d8dc5a10ec590917ca3e57233c193577b7a0e42368ed73a8b865ff4f193"},"state":"7381e3e7f93f48abb73ff73e21632fe5153eceda25510cfe7477f72175d69b34","t":"2026-12-05T14:35:38Z","target":"K-02-R3","vantage":0}
+{"outage":"no revocation list fetched","t":"2026-12-05T14:35:38Z","target":"K-02-R3","vantage":1}
+{"outage":"server not heard","t":"2026-12-05T14:35:38Z","target":"K-02-R3","vantage":2}
