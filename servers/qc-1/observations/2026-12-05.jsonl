@@ -479,3 +479,6 @@
 {"sha256":{"doc":"ab1f420ede751f56aaf2f181bf38f2ed2c584963dfe58ccbcad2cb7e4476650f"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-05T00:11:57Z","target":"D-GCLOUD","vantage":0}
 {"sha256":{"doc":"11cdb28a420db4f161f28faf2cc7d5e52d992f9e11c0ae6d360d9e5cbd739ad7"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-05T00:11:57Z","target":"D-GCLOUD","vantage":1}
 {"sha256":{"doc":"1eb84632d4a8bd47818637dfbbbbe7aeb954d33eb0fa1f2a2c93bf2538871424"},"state":"461556bd7c907dbc6c7ecc3fc3faa3ff8e8b1a45fdfdfb6d6cd558e7992a7760","t":"2026-12-05T00:11:57Z","target":"D-GCLOUD","vantage":2}
+{"sha256":{"feed":"7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b"},"state":"646143e0b0eb6d0fe53afede01234bc58a34c79365b9ec2513a57ecbd6f87f4c","t":"2026-12-05T00:12:06Z","target":"F-LE","vantage":0}
+{"sha256":{"feed":"7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b"},"state":"646143e0b0eb6d0fe53afede01234bc58a34c79365b9ec2513a57ecbd6f87f4c","t":"2026-12-05T00:12:06Z","target":"F-LE","vantage":1}
+{"sha256":{"feed":"7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b"},"state":"646143e0b0eb6d0fe53afede01234bc58a34c79365b9ec2513a57ecbd6f87f4c","t":"2026-12-05T00:12:06Z","target":"F-LE","vantage":2}
