@@ -2828,3 +2828,6 @@
 {"sha256":{"doc":"6d69b5701980372124a0bdd5b39c34296f31e1945d87d7191ec50e6ac5e2e541"},"state":"351367d0e212a1defd07b3660409e4cd7727123c0bf6a87e41895adfa3098855","t":"2026-12-05T06:02:47Z","target":"N-ANTH","vantage":0}
 {"sha256":{"doc":"61bb827db3cfe1e15fa2da774020477fa309ff325d8c024c3258058bdfac4936"},"state":"351367d0e212a1defd07b3660409e4cd7727123c0bf6a87e41895adfa3098855","t":"2026-12-05T06:02:47Z","target":"N-ANTH","vantage":1}
 {"outage":"server not heard","t":"2026-12-05T06:02:47Z","target":"N-ANTH","vantage":2}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"1ecd4fcb94dddfddd4eb405ad8634aa8e400c2f4f5f86efe624eeba3d0317a53"},"state":"3f5a4f302859936cd4a636005540fe9c5900c4586e990fca124a24520f1dd43a","t":"2026-12-05T06:03:41Z","target":"K-14","vantage":0}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"944d6318dde0cd1b3552f0337e5f1d2d71ba4a048f7d153d9b17f289d30bea04"},"state":"2044444c052df3e0dba9c0ebadba6fd5654817c293c49e325a843ff452bc39e3","t":"2026-12-05T06:03:41Z","target":"K-14","vantage":1}
+{"outage":"server not heard","t":"2026-12-05T06:03:41Z","target":"K-14","vantage":2}
