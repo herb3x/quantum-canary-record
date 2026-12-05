@@ -4093,3 +4093,6 @@
 {"sha256":{"doc":"77e48ed8b71bd1ca556edd4403f97c4e8e9fcb2f613df6543de02f89d1c62fc9"},"state":"351367d0e212a1defd07b3660409e4cd7727123c0bf6a87e41895adfa3098855","t":"2026-12-05T13:33:26Z","target":"N-ANTH","vantage":0}
 {"outage":"server not heard","t":"2026-12-05T13:33:26Z","target":"N-ANTH","vantage":1}
 {"outage":"server not heard","t":"2026-12-05T13:33:26Z","target":"N-ANTH","vantage":2}
+{"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"a90b0709512d338ba4f3d96d3b0e16d3aacc14776cbd7d4114998b6c1c460bdf"},"state":"0dc53b94f39be68d01dde27d17860ad66571b5cd7c6eb022b37ee01c39ac6242","t":"2026-12-05T13:34:20Z","target":"K-14","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:20Z","target":"K-14","vantage":1}
+{"outage":"server not heard","t":"2026-12-05T13:34:20Z","target":"K-14","vantage":2}
