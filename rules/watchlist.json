@@ -878,6 +878,11 @@
    "evidence_class": "tls-attested",
    "id": "D-CF",
    "kind": "document",
+   "known_dates": {
+    "D-CF-2": "Q1 2027",
+    "D-CF-3": "2027",
+    "D-CF-4": "2027"
+   },
    "label": "Cloudflare's post-quantum roadmap",
    "milestones": {
     "D-CF-1": "post-quantum authentication to origin servers",
@@ -912,6 +917,9 @@
    "evidence_class": "tls-attested",
    "id": "D-LE",
    "kind": "document",
+   "known_dates": {
+    "D-LE-2": "early 2027"
+   },
    "label": "Let's Encrypt's post-quantum certificate plan",
    "milestones": {
     "D-LE-1": "staging environment issuing Merkle Tree Certificates",

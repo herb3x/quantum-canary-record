@@ -7,6 +7,7 @@ from .newsrc import PARSERS as NEW_PARSERS
 PARSERS["feed"] = parse_feed
 PARSERS.update(NEW_PARSERS)
 from .rules import classify, PUBLIC, PRIORITY
+from .dates import normalise
 from .alert import Feed, digest, canonical, sentence, render
 from . import words
 
@@ -127,6 +128,15 @@ class Engine:
                     tier, code = "grey", "date_back_to_an_earlier_value"
                 if not b or o["new"]["latest"] < b["latest"]:
                     best[did] = dict(o["new"])
+                k = (t.get("known_dates") or {}).get(did)
+                kp = normalise(k) if isinstance(k, str) else None
+                reached = st.setdefault("known_reached", {})
+                if kp and not reached.get(did) and tier in PUBLIC and o["new"]["latest"] >= kp[0]:
+                    # Announced elsewhere but never posted (Harvey, 5 Dec 04:00): the page catching up is logged, not posted.
+                    # A date that ends before the announced one starts still posts. Once the page has caught up, later
+                    # moves are judged as usual against what the page has shown (outside review, 5 Dec).
+                    tier, code = "grey", "date_already_announced_not_posted"
+                    reached[did] = True
             private_date = o.get("kind") == "timetable" and detail.get("date_id") in t.get("private_milestones", ())
             if tier in PUBLIC and (t.get("shadow") or private_date):
                 # Private-log target, or a tracked date Harvey's rulings exclude (5 Dec 2026): log, never post.
