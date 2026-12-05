@@ -15,8 +15,8 @@ Signed by server `qc-1`. Entry 1 in [the record](../../record/feed.jsonl).
 
 ## The raw files this alert rests on
 
-- [`7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b`](../../evidence/7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b)
-- [`a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c`](../../evidence/a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c)
+- [`7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b`](../../../../evidence/7e71815718b1c1dfb677882ebf0236a42927e6951beba79b0fdd97f6c60ee78b)
+- [`a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c`](../../../../evidence/a470b420cc816e0a17aaa72b436e6799b7fbe5a0f288a51dd605eefb9fe1150c)
 
 Each file is named by its SHA-256 fingerprint. To check everything yourself, see the README at the top of this repository.
 
