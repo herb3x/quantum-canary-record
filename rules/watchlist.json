@@ -977,7 +977,6 @@
    },
    "role": "signing Chrome's update responses",
    "self_operated": true,
-   "shadow": true,
    "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/update_client/request_sender.cc"
   },
   {
@@ -998,7 +997,6 @@
    },
    "role": "signing Chrome's secure time answers",
    "self_operated": true,
-   "shadow": true,
    "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/network_time/network_time_tracker.cc"
   },
   {
@@ -1019,7 +1017,6 @@
    },
    "role": "signing Chrome's experiment configuration",
    "self_operated": true,
-   "shadow": true,
    "source_url": "https://raw.githubusercontent.com/chromium/chromium/main/components/variations/variations_seed_store.cc"
   },
   {

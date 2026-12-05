@@ -1,6 +1,6 @@
 # QC-2026-0002
 
-Posted to the channel as:
+Not posted to the channel. This is the record's first entry after the reset at launch. It reads:
 
 ```
 The public record was reset at launch on 2026-12-05. Why: QC-2026-0001 was posted by a rule that has since been retired. It reported a blog post because the post matched watch-list words; no key was replaced or revoked and no date was moved, so it was a wrong post. The earlier record (1 entry: QC-2026-0001) is kept unchanged in archive/launch-2026-12-05/ in this repository. Alert numbers carry on from there.
