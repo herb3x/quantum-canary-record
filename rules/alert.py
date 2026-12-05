@@ -47,6 +47,10 @@ def sentence(code, d):
                 % (t, _join(d["removed_groups"], "or"), role, rest[:1].upper() + rest[1:]))
     if code == "N1_post_matches_watch_list":
         return '%s published a post titled "%s". Watch-list terms in it: %s.' % (d["organisation"], d["title"], ", ".join(d["terms"]))
+    if code == "M6_pq_programme_issuer_trusted":            # Alert quality's M6 body (reader-tested 3 Dec); found missing by test 5 Dec
+        return ('Chrome\'s list of issuers for its post-quantum web certificates (Merkle Tree Certificates) now places "%s"%s in a group '
+                "not marked test-only. %s" % (d.get("name"), ", run by %s," % d["operator"] if d.get("operator") else "",
+                                              "Until now it was in a test-only group." if d.get("before") else "It was not on the list before."))
     raise KeyError(code)
 
 _WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]

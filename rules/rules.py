@@ -34,7 +34,9 @@ def classify(o):
             if c and c.get("earliest") and when >= c["earliest"]:
                 return ("migration_milestone", "M2_classical_removed_no_overlap")
             if not signed:
-                return ("grey", "unsigned_emergency_pattern")
+                # Harvey, 5 Dec 2026 (HQ 02:45): an outright swap to post-quantum with no overlap at an unsigned source is a
+                # Migration milestone. Never an Emergency for unsigned data (was private: unsigned_emergency_pattern).
+                return ("migration_milestone", "M2_classical_removed_no_overlap")
             return ("emergency", "E2_classical_removed_no_overlap")
         return ("grey", "pq_withdrawn_or_changed")
     if k == "revocation":
@@ -76,8 +78,8 @@ def classify(o):
         # A matching post is logged privately, whatever the feed's publish setting.
         return ("grey", "feed_match_shadow")
     if k == "trust_program":
-        # Proposal (New sources, 2 Dec 2026; not in rule table v1.2): a post-quantum trust programme lists an issuer
-        # in a realm that is not test-only. Only ever evaluated for shadow targets until HQ adopts it.
+        # Rule M6 (New sources, 2 Dec 2026), adopted by Harvey 5 Dec 2026 (HQ 02:45): a post-quantum trust programme lists
+        # an issuer in a realm that is not test-only.
         from .newsrc import realm_is_trusted
         a, b = o.get("before"), o.get("after")
         if b and b.get("type") == "ISSUER" and realm_is_trusted(b.get("realm")) and not (a and realm_is_trusted(a.get("realm"))):

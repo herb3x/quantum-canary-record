@@ -109,17 +109,35 @@ class Engine:
         found = self._diff(t, old, new, now)
         st["confirmed"] = new
         emitted, public = [], []
+        # Tracked dates: the earliest value each has ever shown (5 Dec 2026, outside review). A date that vanishes when a
+        # sentence is reworded and comes back unchanged is not new; one that goes later and comes back is not "earlier".
+        best = st.setdefault("dates_best", {}) if t["kind"] == "document" else {}
+        if t["kind"] == "document":
+            for did, v in (old.get("dates") or {}).items():
+                if v and (did not in best or v["latest"] < best[did]["latest"]):
+                    best[did] = {"earliest": v["earliest"], "latest": v["latest"]}
         for o, detail in found:
             tier, code = classify(o)
-            if tier in PUBLIC and t.get("shadow"):
+            did = detail.get("date_id") if o.get("kind") == "timetable" else None
+            if did and o.get("new"):
+                b = best.get(did)
+                if b and o.get("old") is None and o["new"]["latest"] >= b["latest"]:
+                    tier, code = "grey", "date_reappeared_not_earlier"
+                elif b and tier == "ahead_of_schedule" and o["new"]["latest"] >= b["latest"]:
+                    tier, code = "grey", "date_back_to_an_earlier_value"
+                if not b or o["new"]["latest"] < b["latest"]:
+                    best[did] = dict(o["new"])
+            private_date = o.get("kind") == "timetable" and detail.get("date_id") in t.get("private_milestones", ())
+            if tier in PUBLIC and (t.get("shadow") or private_date):
+                # Private-log target, or a tracked date Harvey's rulings exclude (5 Dec 2026): log, never post.
                 # Private-log target: record what the rules would have posted, and post nothing. (New sources, 2 Dec 2026)
-                self._log("grey.jsonl", {"t": now, "target": t["id"], "shadow": True, "tier": tier, "code": code,
+                self._log("grey.jsonl", {"t": now, "target": t["id"], "shadow": True, "private_date": private_date or None, "tier": tier, "code": code,
                                          "would_say": _would_say(t, code, detail), "detail": detail})
                 continue
             (public if tier in PUBLIC else emitted).append((tier, code, o, detail))
         public.sort(key=lambda x: PRIORITY[x[0]])
         for i, (tier, code, o, detail) in enumerate(public):
-            if i > 0 and t["kind"] not in ("feed", "linklist"):
+            if i > 0 and t["kind"] not in ("feed", "linklist", "signerset"):      # each issuer in a signer list is its own alert
                 self._log("grey.jsonl", {"t": now, "target": t["id"], "code": code, "suppressed_by": public[0][1]}); continue
             out = self._publish(t, tier, code, o, detail, now, ev, old, new)
             if out:
@@ -262,6 +280,8 @@ class Engine:
         # (seen live: Microsoft's key list flips between copies mid-rotation) must not post the same change twice.
         what = {k: v for k, v in o.items() if k not in ("date", "commitment")}
         dedupe = digest({"target": t["id"], "code": code, "what": what, "detail": detail})
+        if code == "M6_pq_programme_issuer_trusted":        # Chrome's two copies of one signer list: one alert per issuer and realm
+            dedupe = digest({"code": code, "issuer": detail.get("base_id"), "realm": (detail.get("after") or {}).get("realm")})
         if self.feed.has(dedupe):
             return None
         d = dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role"))
