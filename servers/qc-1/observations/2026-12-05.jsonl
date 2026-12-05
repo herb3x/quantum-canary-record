@@ -2497,3 +2497,6 @@
 {"sha256":{"feed":"d59c89c0bbafb1e9b44796a993fe2ffee4ce18b634db7a100446d86f7ea32ba4"},"state":"1678742a828017814456affee7c6f4f93c82a78ab2eb89160acfb812645577de","t":"2026-12-05T02:54:01Z","target":"F-MS","vantage":0}
 {"sha256":{"feed":"ae84370ad550626537182ec35a0f12c07dc2537e5b66b0138fda3c584d20863c"},"state":"1678742a828017814456affee7c6f4f93c82a78ab2eb89160acfb812645577de","t":"2026-12-05T02:54:01Z","target":"F-MS","vantage":1}
 {"sha256":{"feed":"fe7ba43a83105b5088621f9a01b80b0f9beebe61def7e5b467d696b55ce6e8d8"},"state":"1678742a828017814456affee7c6f4f93c82a78ab2eb89160acfb812645577de","t":"2026-12-05T02:54:01Z","target":"F-MS","vantage":2}
+{"sha256":{"doc":"c64dd2a74de23b34eb0b853c0e11e955ef794acc0bc852faf2c73b3ff7ffc1d7"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-05T02:54:03Z","target":"D-MSFT","vantage":0}
+{"sha256":{"doc":"c64dd2a74de23b34eb0b853c0e11e955ef794acc0bc852faf2c73b3ff7ffc1d7"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-05T02:54:03Z","target":"D-MSFT","vantage":1}
+{"sha256":{"doc":"c64dd2a74de23b34eb0b853c0e11e955ef794acc0bc852faf2c73b3ff7ffc1d7"},"state":"e144dd19e81fd8b9428559697038b03afbaae9c1ca6d2ea8b89e9f749a8f8a6a","t":"2026-12-05T02:54:03Z","target":"D-MSFT","vantage":2}
