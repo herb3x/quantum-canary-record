@@ -5934,3 +5934,6 @@
 {"sha256":{"feed":"bde988c7451bcd177169542497f774980bcfdc2b3bd3237535236e27cd3bde41"},"state":"29001c4aa9b2b2645a939f7e5e3553c6297f73e1ff09768233fa6900b0ef9443","t":"2026-12-05T17:51:29Z","target":"F-OAI","vantage":0}
 {"sha256":{"feed":"a0a543b6a21a8c89f8e6133fb8fc7a775e7ea7fab7800242529aa1e4231a360a"},"state":"8c383b08ae0c13d97a408e9c62a9e09c9a98b98e489bbd7c1f47437f3fb9bd6e","t":"2026-12-05T17:51:29Z","target":"F-OAI","vantage":1}
 {"sha256":{"feed":"52aac608a43fedd97199582ddc0ae07f76518dd3048355337fae4cbaa20302fb"},"state":"8c383b08ae0c13d97a408e9c62a9e09c9a98b98e489bbd7c1f47437f3fb9bd6e","t":"2026-12-05T17:51:29Z","target":"F-OAI","vantage":2}
+{"sha256":{"feed":"44973716edbcd0fac441b3afb69a76c4523aba1aebcf062160dd84c70bc729c4"},"state":"8c383b08ae0c13d97a408e9c62a9e09c9a98b98e489bbd7c1f47437f3fb9bd6e","t":"2026-12-05T17:57:50Z","target":"F-OAI","vantage":0}
+{"sha256":{"feed":"a0a543b6a21a8c89f8e6133fb8fc7a775e7ea7fab7800242529aa1e4231a360a"},"state":"8c383b08ae0c13d97a408e9c62a9e09c9a98b98e489bbd7c1f47437f3fb9bd6e","t":"2026-12-05T17:57:50Z","target":"F-OAI","vantage":1}
+{"sha256":{"feed":"52aac608a43fedd97199582ddc0ae07f76518dd3048355337fae4cbaa20302fb"},"state":"8c383b08ae0c13d97a408e9c62a9e09c9a98b98e489bbd7c1f47437f3fb9bd6e","t":"2026-12-05T17:57:50Z","target":"F-OAI","vantage":2}
