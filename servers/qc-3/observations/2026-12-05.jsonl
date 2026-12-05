@@ -164,3 +164,57 @@
 {"outage":"server not heard","t":"2026-12-05T13:34:37Z","target":"K-05-R5","vantage":0}
 {"outage":"server not heard","t":"2026-12-05T13:34:37Z","target":"K-05-R5","vantage":1}
 {"outage":"certificate file not fetched","t":"2026-12-05T13:34:37Z","target":"K-05-R5","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:42Z","target":"K-02-R3","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:42Z","target":"K-02-R3","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:42Z","target":"K-02-R3","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:44Z","target":"K-05-R3","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:44Z","target":"K-05-R3","vantage":1}
+{"outage":"certificate file not fetched","t":"2026-12-05T13:34:44Z","target":"K-05-R3","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:46Z","target":"K-02-R4","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:46Z","target":"K-02-R4","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:46Z","target":"K-02-R4","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:48Z","target":"K-13-X1","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:48Z","target":"K-13-X1","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:48Z","target":"K-13-X1","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:49Z","target":"K-13-X2","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:49Z","target":"K-13-X2","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:49Z","target":"K-13-X2","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:49Z","target":"K-06","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:49Z","target":"K-06","vantage":1}
+{"sha256":{"bundle":"651476b550c67d4f4015eb3e2c45bea712d74ecadf4c10b2f847c1e4b2b55eac","crl":"34df8c4f11323e0995800a4488d0797c5299559ab7955a03ee20445a3a5a244c"},"state":"4c9a9b7291793b36d2bc98ae3ad2b011e8dd2f417feeceb24d41be91c147c36f","t":"2026-12-05T13:34:49Z","target":"K-06","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:50Z","target":"K-13-YE","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:50Z","target":"K-13-YE","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:50Z","target":"K-13-YE","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:50Z","target":"K-13-YR","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:50Z","target":"K-13-YR","vantage":1}
+{"outage":"index not fetched","t":"2026-12-05T13:34:50Z","target":"K-13-YR","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:51Z","target":"N-GSEC","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:51Z","target":"N-GSEC","vantage":1}
+{"sha256":{"feed":"a4b958b334514dbc0d25fb495eb4376edb552dfc0ba0699bf6bd614ce2a0b456"},"state":"6858dc13e385dbf6265e68e4a6635c4a0ed63dfac15cec7e3f31ff013edde707","t":"2026-12-05T13:34:51Z","target":"N-GSEC","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:51Z","target":"K-09","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:51Z","target":"K-09","vantage":1}
+{"sha256":{"discovery":"bc865039c089c73158b6f9eb6ccb7c8f7b8dc3c143b8a61121fc27def34a5973","jwks":"a462267c0d8009ca43a009370c88d31c585eb956f8282b1d6a534af939a0b321"},"state":"14c59d010b9ee49ebaec2ad0833942820e9e89a6656747438fe66e86e7708b67","t":"2026-12-05T13:34:51Z","target":"K-09","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:52Z","target":"D-GOOG","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:52Z","target":"D-GOOG","vantage":1}
+{"sha256":{"doc":"338102be1d777e9144c96680b185c7e452f834beff9cdd19515bc146d9ce8e8a"},"state":"90789bf701e33f992aa0a9fd999d97d57c5d782158ded19b275c1f8d1c44d6c8","t":"2026-12-05T13:34:52Z","target":"D-GOOG","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:52Z","target":"D-CF","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:52Z","target":"D-CF","vantage":1}
+{"sha256":{"doc":"f74a13e03a6684cf70eb3591ae9d57ed90473b03db306adbbc458335da4113d6"},"state":"6475317faa459baec38bc481d823cbea14cee7311d12c8066365f083585cc18d","t":"2026-12-05T13:34:52Z","target":"D-CF","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:53Z","target":"F-CF","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:53Z","target":"F-CF","vantage":1}
+{"sha256":{"feed":"03927a265b00e2b7fb343a62aed423871fd5a545dd4f2bb9d878c351a643b4ed"},"state":"5e0e2f40a476993b25431feee0aa670b26e682e3ed21a03f6d7ccf5e80086bdd","t":"2026-12-05T13:34:53Z","target":"F-CF","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:55Z","target":"K-08","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:55Z","target":"K-08","vantage":1}
+{"sha256":{"dnskey":"93dda02670d536d78949e592d30c30e0283ae7b5c3e591c64f4875abe8efd5fd"},"state":"140dbb279464ed54f0f4ac36001e0ad70033028ef588c037c8ccc9a24f8b6aa4","t":"2026-12-05T13:34:55Z","target":"K-08","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-10","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-10","vantage":1}
+{"sha256":{"jwks":"fa08779ce1cad67cedc26d811dc04dca11ac68f153ed9881c5de5f64cd00a959"},"state":"f21e5b735f6dc65a47e185c4446ac224f98bbf871b0e4d72b825db4be82712e7","t":"2026-12-05T13:34:57Z","target":"K-10","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-X1","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-X1","vantage":1}
+{"outage":"waiting for certificate files","t":"2026-12-05T13:34:57Z","target":"K-13-X1","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-X2","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-X2","vantage":1}
+{"outage":"waiting for certificate files","t":"2026-12-05T13:34:57Z","target":"K-13-X2","vantage":2}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-YE","vantage":0}
+{"outage":"server not heard","t":"2026-12-05T13:34:57Z","target":"K-13-YE","vantage":1}
+{"outage":"waiting for certificate files","t":"2026-12-05T13:34:57Z","target":"K-13-YE","vantage":2}
