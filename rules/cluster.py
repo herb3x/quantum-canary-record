@@ -329,6 +329,7 @@ class Member:
                 a = f.append({"type": "also_posted_as", "refers_to": twin["id"], "also_posted_as": e["id"], "also_signed_by": e.get("signer"),
                               "dedupe": digest({"twin": twin["id"], "also": e["id"]})}, year)
                 self.posted.add(a["id"])
+                self._carry_x(m["posted"], e["id"], twin["id"])        # on X already from the other side: never a second X post
                 self.engine._log("grey.jsonl", {"t": stamp(self.now), "code": "posted_twice_while_servers_out_of_contact", "ids": [twin["id"], e["id"]]})
                 continue
             body = {k: v for k, v in e.items() if k not in ("seq", "id", "prev_hash", "signature", "signer")}
@@ -336,6 +337,7 @@ class Member:
             a = f.append(body, year)
             if e["id"] in m["posted"]:
                 self.posted.add(a["id"])
+            self._carry_x(m["posted"], e["id"], a["id"])
         self.posted |= set(m["posted"])
         if len(f.entries) > before:
             self.engine._log("observations.jsonl", {"t": stamp(self.now), "merged": sorted(e["dedupe"] for e in f.entries[before:])})
@@ -382,6 +384,14 @@ class Member:
         elif ok:
             self._mark_posted(alert["id"])
         return ok
+
+    def _carry_x(self, their_posted, their_id, our_id):
+        """X marks (qc.xpost) name the alert's number; when a merge renumbers an alert, its X mark follows it."""
+        if any(p.startswith("x:%s:" % our_id) for p in self.posted):
+            return
+        for p in their_posted:
+            if p.startswith("x:%s:" % their_id):
+                self.posted.add("x:%s:%s" % (our_id, p.split(":", 2)[2])); return
 
     def _mark_posted(self, alert_id):
         self.posted.add(alert_id)
