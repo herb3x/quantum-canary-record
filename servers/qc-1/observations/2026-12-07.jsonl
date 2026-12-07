@@ -43,3 +43,6 @@
 {"sha256":{"doc":"973cf6caafb22567f60bee1743759a6da32841ee2bec7ac71ed0ed7397c7a78f"},"state":"d389119c8e334e1f9c5d5fa7a5fc9ea25a7e9b311f2bb4802a5b5817f7674060","t":"2026-12-07T11:10:48Z","target":"N-ANTH","vantage":0}
 {"sha256":{"doc":"83d10bf9166cdaafad77a07741c338e19a55ad927a48dd57503f41b5b8f7b290"},"state":"d389119c8e334e1f9c5d5fa7a5fc9ea25a7e9b311f2bb4802a5b5817f7674060","t":"2026-12-07T11:10:48Z","target":"N-ANTH","vantage":1}
 {"sha256":{"doc":"1285518d9d2222463b985bac0c874254aaef2d5c84ca0b6464a9eaec5d8afe44"},"state":"d389119c8e334e1f9c5d5fa7a5fc9ea25a7e9b311f2bb4802a5b5817f7674060","t":"2026-12-07T11:10:48Z","target":"N-ANTH","vantage":2}
+{"sha256":{"bundle":"0a1d3a37fe1068a4d75f68d1cb4e32d7abae0595e7974de8edf1f0cd43a5f012","crl":"d633fe472459f6a6f57f7b2d238f80e4e86aff68cebbf3abfae132ed2bb18e4f"},"state":"1bd80ebe2f25a2a66d6bd49acb6c77ce4a637825c12bc1bbcb7def4727baf438","t":"2026-12-07T12:08:09Z","target":"K-05-R6","vantage":0}
+{"sha256":{"bundle":"0a1d3a37fe1068a4d75f68d1cb4e32d7abae0595e7974de8edf1f0cd43a5f012","crl":"d633fe472459f6a6f57f7b2d238f80e4e86aff68cebbf3abfae132ed2bb18e4f"},"state":"1bd80ebe2f25a2a66d6bd49acb6c77ce4a637825c12bc1bbcb7def4727baf438","t":"2026-12-07T12:08:09Z","target":"K-05-R6","vantage":1}
+{"outage":"no fresh answer from crl.disa.mil","t":"2026-12-07T12:08:09Z","target":"K-05-R6","vantage":2}
