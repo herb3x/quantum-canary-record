@@ -31,3 +31,6 @@
 {"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-08T15:01:03Z","target":"F-NIST","vantage":0}
 {"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-08T15:01:03Z","target":"F-NIST","vantage":1}
 {"sha256":{"feed":"12739554ba3096de37ef66f419bf99c35e5bab4f56cba210739c75db6ea4c107"},"state":"4e9995c47e8476b56ebb932b4c608131b424853e7d9e171a9e4b2b187747f17e","t":"2026-12-08T15:01:03Z","target":"F-NIST","vantage":2}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-08T15:01:09Z","target":"F-NIST","vantage":0}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-08T15:01:09Z","target":"F-NIST","vantage":1}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-08T15:01:09Z","target":"F-NIST","vantage":2}
