@@ -1592,3 +1592,9 @@
 {"sha256":{"feed":"d145a4f1eab2cd23283f32e28c9cc707c32d31ecbcaaec96c5ce7b7321b5b78a"},"state":"381a79be1aa5c812c1b068c951f636679b5ab73c98557e541cb5ad3c2572d4ce","t":"2026-12-09T16:04:40Z","target":"F-OAI","vantage":0}
 {"sha256":{"feed":"8ef692e6c67594e39f26619c5e594623cb8c3b1785bbc3211ef001f3c069241b"},"state":"d9f334cb5eeb569a2dc46f0b855ddcdaabec428d9932e6a96a4531d4508c232c","t":"2026-12-09T16:04:40Z","target":"F-OAI","vantage":1}
 {"sha256":{"feed":"cede8f17954d9b702fe138f589c7791dc42a2b9cc54d2688ec0d3ffcee5c5bee"},"state":"d9f334cb5eeb569a2dc46f0b855ddcdaabec428d9932e6a96a4531d4508c232c","t":"2026-12-09T16:04:40Z","target":"F-OAI","vantage":2}
+{"sha256":{"feed":"9a860260930ed9bb8e6722c2a5219d59729dced4b7e3d5f4be5e6338d135cb51"},"state":"77266aa9f7354842c5de1cf0ba35ac4015c07631f46558f3eebc7eb20d54d8a5","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":0}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":1}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":2}
+{"sha256":{"feed":"9a860260930ed9bb8e6722c2a5219d59729dced4b7e3d5f4be5e6338d135cb51"},"state":"77266aa9f7354842c5de1cf0ba35ac4015c07631f46558f3eebc7eb20d54d8a5","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":0}
+{"sha256":{"feed":"9a860260930ed9bb8e6722c2a5219d59729dced4b7e3d5f4be5e6338d135cb51"},"state":"77266aa9f7354842c5de1cf0ba35ac4015c07631f46558f3eebc7eb20d54d8a5","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":1}
+{"sha256":{"feed":"21549d30c9de6b246afbdbdb97011971cb76b28d4ee8ddb32de2d8a7babc65ad"},"state":"29ef826f7e4c6d95463ff18cfde1d0cc39817004c7b65b972491321f883751c6","t":"2026-12-09T16:08:03Z","target":"F-NIST","vantage":2}
