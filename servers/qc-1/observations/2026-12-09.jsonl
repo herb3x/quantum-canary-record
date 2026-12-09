@@ -1613,3 +1613,6 @@
 {"sha256":{"feed":"db5014acb0ce5650c55ebbad1757e20c725b57aa5470e82c62db0ba4a4d1ea7d"},"state":"5b60d071366ec02a194859403fabd2c047a62cad627efcf8903dec3f26809911","t":"2026-12-09T16:20:02Z","target":"F-NCSC","vantage":0}
 {"sha256":{"feed":"db5014acb0ce5650c55ebbad1757e20c725b57aa5470e82c62db0ba4a4d1ea7d"},"state":"5b60d071366ec02a194859403fabd2c047a62cad627efcf8903dec3f26809911","t":"2026-12-09T16:20:02Z","target":"F-NCSC","vantage":1}
 {"sha256":{"feed":"8fe488e5134fc3b9d1247fa1cba98463253ad15662f23717ffbd69bf0d7b9a11"},"state":"6f820df834957ede00e14ef6750b8189a1ad4101621ec6ab571da161f8101683","t":"2026-12-09T16:20:02Z","target":"F-NCSC","vantage":2}
+{"sha256":{"feed":"db5014acb0ce5650c55ebbad1757e20c725b57aa5470e82c62db0ba4a4d1ea7d"},"state":"5b60d071366ec02a194859403fabd2c047a62cad627efcf8903dec3f26809911","t":"2026-12-09T16:20:14Z","target":"F-NCSC","vantage":0}
+{"sha256":{"feed":"db5014acb0ce5650c55ebbad1757e20c725b57aa5470e82c62db0ba4a4d1ea7d"},"state":"5b60d071366ec02a194859403fabd2c047a62cad627efcf8903dec3f26809911","t":"2026-12-09T16:20:14Z","target":"F-NCSC","vantage":1}
+{"sha256":{"feed":"db5014acb0ce5650c55ebbad1757e20c725b57aa5470e82c62db0ba4a4d1ea7d"},"state":"5b60d071366ec02a194859403fabd2c047a62cad627efcf8903dec3f26809911","t":"2026-12-09T16:20:14Z","target":"F-NCSC","vantage":2}
