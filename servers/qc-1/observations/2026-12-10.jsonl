@@ -1253,3 +1253,6 @@
 {"sha256":{"feed":"e92bfe5cf7eb877b8a62cda03f1cc1a6fa69bfa8502c6c619caefba19f004dd6"},"state":"15ea8fc6f5ce69774fd9f891cc276764482812d4dd809951dbfc3f7e16296540","t":"2026-12-10T20:54:02Z","target":"F-OAI","vantage":0}
 {"sha256":{"feed":"a75d981081730f40e458e82c91cede9a583fd6a1019b90df60847eec062e0525"},"state":"15ea8fc6f5ce69774fd9f891cc276764482812d4dd809951dbfc3f7e16296540","t":"2026-12-10T20:54:02Z","target":"F-OAI","vantage":1}
 {"sha256":{"feed":"95841766c92895655957f726e6e18579d28c7f24529f60e1115bb2cd9f5dc6a4"},"state":"c3ab8776f0fdb3412b05a91ae5cb1cb9b9b4361dc29249994f2d7b32f608069d","t":"2026-12-10T20:54:02Z","target":"F-OAI","vantage":2}
+{"sha256":{"feed":"8c5ab8ebf6293b073194cfc0a5a6511fe9b7839e66839aecb3282fea0450d397"},"state":"9772c6c23cd5f48e3dfb718a3848286feb601c0cdf3bf2ca86d5f9e653938dd6","t":"2026-12-10T20:54:18Z","target":"F-MS","vantage":0}
+{"sha256":{"feed":"70a113baa359d46d55446df60db6450fd74188da1d28869cbdca79c8c5893af8"},"state":"cb5ed84dbc39814d27d588d9af4f2b50f6447468b565a54213828538fe103375","t":"2026-12-10T20:54:18Z","target":"F-MS","vantage":1}
+{"outage":"server not heard","t":"2026-12-10T20:54:18Z","target":"F-MS","vantage":2}
