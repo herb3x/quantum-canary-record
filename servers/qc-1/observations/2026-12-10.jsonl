@@ -1274,3 +1274,6 @@
 {"sha256":{"feed":"6b3f0417f2e9e252ef18d1408ff1bae3f9372f72b9fc726a140f90b616742226"},"state":"cb5ed84dbc39814d27d588d9af4f2b50f6447468b565a54213828538fe103375","t":"2026-12-10T21:37:35Z","target":"F-MS","vantage":0}
 {"sha256":{"feed":"70a113baa359d46d55446df60db6450fd74188da1d28869cbdca79c8c5893af8"},"state":"cb5ed84dbc39814d27d588d9af4f2b50f6447468b565a54213828538fe103375","t":"2026-12-10T21:37:35Z","target":"F-MS","vantage":1}
 {"sha256":{"feed":"b71ab3d7446f7a8295624c9e6fc4db4033ca3592c6e207b46e982ce90d512f4e"},"state":"cb5ed84dbc39814d27d588d9af4f2b50f6447468b565a54213828538fe103375","t":"2026-12-10T21:37:35Z","target":"F-MS","vantage":2}
+{"sha256":{"doc":"d70993391d4c18821a8a8c8d38d7fd6e8af747005b998c8af77052bb1ee70487"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-10T23:23:28Z","target":"D-CHROME","vantage":0}
+{"outage":"no fresh answer from security.googleblog.com","t":"2026-12-10T23:23:28Z","target":"D-CHROME","vantage":1}
+{"sha256":{"doc":"d70993391d4c18821a8a8c8d38d7fd6e8af747005b998c8af77052bb1ee70487"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-10T23:23:28Z","target":"D-CHROME","vantage":2}
