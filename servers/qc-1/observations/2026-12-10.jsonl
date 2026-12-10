@@ -371,3 +371,6 @@
 {"sha256":{"doc":"de1a19099989e2cfc9f927d09f509f375482221096c3ba5e0640095ee3ea1dd4"},"state":"491b5ac4a1a1daf811a4290265aa7d3a4222a0169bc28661c464e5eba9ca4d2e","t":"2026-12-10T06:23:24Z","target":"N-BIP","vantage":0}
 {"sha256":{"doc":"de1a19099989e2cfc9f927d09f509f375482221096c3ba5e0640095ee3ea1dd4"},"state":"491b5ac4a1a1daf811a4290265aa7d3a4222a0169bc28661c464e5eba9ca4d2e","t":"2026-12-10T06:23:24Z","target":"N-BIP","vantage":1}
 {"sha256":{"doc":"de1a19099989e2cfc9f927d09f509f375482221096c3ba5e0640095ee3ea1dd4"},"state":"491b5ac4a1a1daf811a4290265aa7d3a4222a0169bc28661c464e5eba9ca4d2e","t":"2026-12-10T06:23:24Z","target":"N-BIP","vantage":2}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T06:23:34Z","target":"N-CCADB","vantage":0}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T06:23:34Z","target":"N-CCADB","vantage":1}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T06:23:34Z","target":"N-CCADB","vantage":2}
