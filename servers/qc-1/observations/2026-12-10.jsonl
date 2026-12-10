@@ -941,3 +941,6 @@
 {"sha256":{"doc":"85f1938e2e3e0227eb0f06f0ea0dab895ce23b17b22ad522262b70cdc7e3ad6a"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-10T09:19:32Z","target":"N-NIST8547","vantage":0}
 {"sha256":{"doc":"70dddc74ee5c1ab24d1e527616376612c9b446811376c9b31a002f8e1511ec7b"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-10T09:19:32Z","target":"N-NIST8547","vantage":1}
 {"sha256":{"doc":"15a99e5f3ddceb0cf111e5b5c59c0cead4524d1a00306bc2bff06be389b1918d"},"state":"8e482e504b35c590b9b26f92026eb2ac8f168d819edd752984278d31439c3c8c","t":"2026-12-10T09:19:32Z","target":"N-NIST8547","vantage":2}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T09:20:09Z","target":"N-CCADB","vantage":0}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T09:20:09Z","target":"N-CCADB","vantage":1}
+{"sha256":{"csv":"9c1a6f17a430371d4f4efa8d549c488b1af60a774cffcea7cd08e907731edc5e"},"state":"908a057ebb9fb81654eaed34d9b2aeeed9d292082752e0eb1e2cc49261f55099","t":"2026-12-10T09:20:09Z","target":"N-CCADB","vantage":2}
