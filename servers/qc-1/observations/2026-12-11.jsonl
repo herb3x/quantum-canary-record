@@ -199,3 +199,12 @@
 {"sha256":{"feed":"85ab32534604096737251ba32274e86fd24b2d7127bec68547f3969e9f7bfb93"},"state":"585fb1efd5989ff0d135226014bb2a98039425cea68da6dea783f8f12504f360","t":"2026-12-11T21:36:29Z","target":"N-WH","vantage":0}
 {"sha256":{"feed":"85ab32534604096737251ba32274e86fd24b2d7127bec68547f3969e9f7bfb93"},"state":"585fb1efd5989ff0d135226014bb2a98039425cea68da6dea783f8f12504f360","t":"2026-12-11T21:36:29Z","target":"N-WH","vantage":1}
 {"sha256":{"feed":"85ab32534604096737251ba32274e86fd24b2d7127bec68547f3969e9f7bfb93"},"state":"585fb1efd5989ff0d135226014bb2a98039425cea68da6dea783f8f12504f360","t":"2026-12-11T21:36:29Z","target":"N-WH","vantage":2}
+{"sha256":{"feed":"85ab32534604096737251ba32274e86fd24b2d7127bec68547f3969e9f7bfb93"},"state":"585fb1efd5989ff0d135226014bb2a98039425cea68da6dea783f8f12504f360","t":"2026-12-11T21:37:43Z","target":"N-WH","vantage":0}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:43Z","target":"N-WH","vantage":1}
+{"outage":"server not heard","t":"2026-12-11T21:37:43Z","target":"N-WH","vantage":2}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":0}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":1}
+{"outage":"server not heard","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":2}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":0}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":1}
+{"sha256":{"feed":"a6e34a3d3724050a70e50ff337c9ce993444fdaa80a9e0daf830d20eb74b1a20"},"state":"57f714cdcc59d4a3cdd8222057ebed240d8e73ba2278eec8e9805d5bd1a98fc3","t":"2026-12-11T21:37:44Z","target":"N-WH","vantage":2}
