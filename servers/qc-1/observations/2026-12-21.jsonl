@@ -771,3 +771,5 @@
 {"sha256":{"feed":"0b5598331308320bc671980b7db6900c14e8a8cf17312bf7a8e21f2e82a55c18"},"state":"18c277d22c33357cd43a04cbac38449b4aa08330ff3a538f433e70d132b76b8f","t":"2026-12-21T18:01:51Z","target":"F-MS","vantage":1}
 {"sha256":{"doc":"62b54b9a36432717ef4070d4c656acc25b4e9a156d0d685c86cea571222eaefa"},"state":"9445539fe4fa6a392bdc102141582344410d998ca80d58296e0a91e4a319ffb8","t":"2026-12-21T19:41:06Z","target":"N-ANTH","vantage":0}
 {"sha256":{"doc":"ea1d1dcc3e4d51dadc4782afa1057411f13ab44f7d9ae9795098a2582a5dc483"},"state":"fbdec3b2dec7cdb0b5a6bd23d10d26146919f122063a7f4531ab92fea6118134","t":"2026-12-21T19:41:06Z","target":"N-ANTH","vantage":1}
+{"sha256":{"doc":"d88d842b404e209a8f1ebeff206240db28e468a2f2d3306c1ecffbe8b4e287a5"},"state":"fbdec3b2dec7cdb0b5a6bd23d10d26146919f122063a7f4531ab92fea6118134","t":"2026-12-21T19:44:09Z","target":"N-ANTH","vantage":0}
+{"sha256":{"doc":"ea1d1dcc3e4d51dadc4782afa1057411f13ab44f7d9ae9795098a2582a5dc483"},"state":"fbdec3b2dec7cdb0b5a6bd23d10d26146919f122063a7f4531ab92fea6118134","t":"2026-12-21T19:44:09Z","target":"N-ANTH","vantage":1}
