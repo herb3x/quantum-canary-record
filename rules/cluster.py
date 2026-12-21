@@ -25,6 +25,29 @@ class _Sink:
         self.m._publish(alert, text, reply_to)
     def operational(self, text):
         self.m._alarm(text)
+    def private(self, text):
+        self.m._private(text)
+
+def joint_text(orig, others, wording, cfg):
+    """The edited channel text that names every organisation, or None if the wording does not name them all (then nothing
+    is edited). wording: a template with {label}, {headline}, {line}, {first}, {others}, {all}."""
+    from .onepost import family
+    first_line = render(orig, cfg.get("feed_url", ""), cfg.get("evidence_base", "")).split("\n", 1)
+    line = first_line[0]
+    label, _, headline = line.partition(": ")
+    names = [family(orig.get("organisation"))] + [o for o in others if o]
+    join = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    try:
+        new = wording.format(label=label, headline=headline, line=line, first=names[0], others=join(names[1:]), all=join(names))
+    except (KeyError, IndexError, ValueError):
+        return None
+    if not new.strip() or any(n not in new for n in names) or len(new) > 3500:
+        return None
+    m = render(orig, cfg.get("feed_url", ""), cfg.get("evidence_base", ""))
+    out = type(m)(new + ("\n" + first_line[1] if len(first_line) > 1 else ""))
+    if getattr(m, "link", None):
+        out.link = m.link
+    return out
 
 class Member:
     def __init__(self, me, order, cfg, workdir, signing_key, rule_digest, deliver, post, channel, owner,
@@ -43,6 +66,7 @@ class Member:
         meta = self._load("member.json", {"term": 0, "posted": []})
         self.term, self.posted, self.n = meta["term"], set(meta["posted"]), 0
         self.role, self.poster, self.lone_origin = "standby", None, False
+        self.on_role = []                                    # round 23b: called with the new role just BEFORE it is set
         self.heard = {p: None for p in self.peers}       # when each peer was last heard directly
         self.info = {}                                   # each peer's latest heartbeat
         self.poster_seen = None                          # when the poster was last known alive (directly or relayed)
@@ -79,6 +103,12 @@ class Member:
     def _broadcast(self, msg):
         for p in self.peers:
             self._send(p, msg)
+    def _private(self, text):
+        """A message to Harvey only (a hold; never the channel or X)."""
+        try:
+            self.post(self.owner, text)
+        except Exception:
+            pass
     def _alarm(self, text):
         try:
             self.post(self.owner, "[operational] %s: %s" % (self.me, text))
@@ -157,9 +187,18 @@ class Member:
             self._alarm("\n".join(lines))                    # one message however many sources, so one slow call at most
 
     # ---------- taking over and stepping down
+    def _role_change(self, role):
+        """Round 23b: what must change before the role does (the X listen period), so no reader ever sees the new role
+        without it. A fault in one never stops the change."""
+        for f in list(self.on_role):
+            try:
+                f(role)
+            except Exception:
+                pass
     def _become_poster(self):
         previous = self.poster
         self.term += 1
+        self._role_change("poster")
         self.role, self.poster, self.lone_origin = "poster", self.me, self._lone()
         self.pending = set()
         self._save_meta()
@@ -177,6 +216,7 @@ class Member:
         self._decide(sorted(self.table))
     def _step_down(self, winner, term):
         fork = list(self.engine.feed.entries) if self.engine else []
+        self._role_change("standby")
         self.role, self.poster, self.term, self.engine, self.lone_origin = "standby", winner, max(self.term, term), None, False
         self._state_mark = None
         self.poster_seen = self.now
@@ -412,6 +452,38 @@ class Member:
         if self.role != "poster" or self.killed():
             return
         for e in self.engine.feed.entries:
-            if e["id"] not in self.posted and e["id"] not in self.pending and e.get("type") not in ("also_posted_as", "reset"):
+            if e["id"] not in self.posted and e["id"] not in self.pending and e.get("type") not in ("also_posted_as", "reset", "note"):
                 if self._post_entry(e, render(e, self.cfg["feed_url"], self.cfg["evidence_base"]), e.get("corrects")) is False:
                     break                                    # Telegram is refusing: try again next round, do not queue up slow calls
+        self._edit_joint()
+
+    def _edit_joint(self):
+        """Bar line G (Harvey, 11 Dec 2026): when the record notes that another organisation published the same statement
+        (seen on its own page and held), the posted channel message is edited to name every such organisation, in the
+        wording set in the configuration ("joint_statement_wording", from Alert quality). X is left as it is. Done by the
+        posting server, once per name added (a mark in the shared posted list), so a takeover neither skips nor repeats it."""
+        wording, edit = self.cfg.get("joint_statement_wording"), getattr(self, "edit", None)
+        if not wording or edit is None:
+            return
+        notes = {}
+        for n in self.engine.feed.entries:
+            if n.get("type") == "note" and n.get("rule") == "same_statement_also_by":
+                notes.setdefault(n["about"], []).append((n.get("facts") or {}).get("also_by"))
+        for about, others in notes.items():
+            mark = "tgedit:%s:%d" % (about, len(others))
+            if mark in self.posted or mark in self.pending or about not in self.posted:
+                continue
+            orig = next((e for e in self.engine.feed.entries if e.get("id") == about), None)
+            text = joint_text(orig, others, wording, self.cfg) if orig else None
+            mid = next((p.split(":", 2)[2] for p in self.posted if p.startswith("tg:%s:" % about)), None)
+            if text is None:
+                continue
+            self.pending.add(mark)
+            try:
+                ok = edit(about, mid, text, mark)
+            except Exception:
+                ok = False
+            if ok is not None:
+                self.pending.discard(mark)
+                if ok:
+                    self._mark_posted(mark)

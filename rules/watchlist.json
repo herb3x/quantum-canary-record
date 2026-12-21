@@ -6,6 +6,15 @@
  },
  "evidence_base": "https://github.com/herb3x/quantum-canary-record/tree/main/alerts",
  "feed_url": "https://github.com/herb3x/quantum-canary-record/blob/main/record/feed.jsonl",
+ "government_bodies": {
+  "CISA": "US",
+  "Department of War": "US",
+  "GSA": "US",
+  "NIST": "US",
+  "NSA": "US",
+  "UK NCSC": "UK",
+  "White House": "US"
+ },
  "page_store": {
   "backfill": 3,
   "backfill_per": {
@@ -22,6 +31,12 @@
    "cisa.gov",
    "media.defense.gov"
   ],
+  "cite_publishers": {
+   "media.defense.gov": [
+    "NSA",
+    "Department of War"
+   ]
+  },
   "follow": [
    "F-LE",
    "F-MS",

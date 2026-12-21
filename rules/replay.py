@@ -9,9 +9,10 @@ class _Null:
     kill = "/nonexistent"
     def send(self, *a, **k): pass
     def operational(self, *a, **k): pass
+    def private(self, *a, **k): pass
 
 def strip(e):
-    return {k: v for k, v in e.items() if k not in ("id", "seq", "prev_hash", "signature", "signer")}
+    return {k: v for k, v in e.items() if k not in ("id", "seq", "prev_hash", "signature", "signer", "event")}
 
 def replay(config_path, workdir, rule_digest):
     cfg = json.load(open(config_path))
@@ -33,7 +34,7 @@ def replay(config_path, workdir, rule_digest):
         for (t, _), targets in ticks.items():
             eng.step(t, {tid: [v[i] for i in sorted(v)] for tid, v in targets.items()})
         original = [strip(json.loads(l)) for l in open(os.path.join(workdir, "feed.jsonl"))]
-        original = [e for e in original if e["type"] not in ("correction", "also_posted_as", "reset") and not e.get("first_posted_as")
+        original = [e for e in original if e["type"] not in ("correction", "also_posted_as", "reset", "note") and not e.get("first_posted_as")
                     and e.get("rule") != "J_text_judge"]       # text alerts rest on the judges' answers, kept in the entry itself, not on observations
         rebuilt = [strip(e) for e in eng.feed.entries]
         same = [digest(a) == digest(b) for a, b in zip(original, rebuilt)]
@@ -89,6 +90,6 @@ def replay_cluster(config_path, workdirs, rule_digest):
         if os.path.exists(p):
             record = [json.loads(l) for l in open(p)]; break
     extra = ("first_posted_as", "first_signed_by")
-    alerts = [e for e in record if e["type"] not in ("correction", "also_posted_as", "reset") and e.get("rule") != "J_text_judge"]
+    alerts = [e for e in record if e["type"] not in ("correction", "also_posted_as", "reset", "note") and e.get("rule") != "J_text_judge"]
     ok = sum(1 for e in alerts if e["dedupe"] in rebuilt and digest({k: v for k, v in strip(e).items() if k not in extra}) in rebuilt[e["dedupe"]])
     return len(alerts), len(rebuilt), ok, stretches

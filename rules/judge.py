@@ -1,8 +1,11 @@
 """The model judge, PRIVATE mode (step 11, 4 Dec). It reads each new or changed page the page store keeps, asks two AI
-models (A Sonnet 5.5 and B gpt-6.2-astra, both at effort "high") the questions of judge instructions 3.2, and writes the
-answers, the decision, the score and the cost to a private log. When both agree and the templates produce a line, it sends
-Harvey the alert it WOULD have posted, as a private Telegram message marked as such. Opus 5.5 (effort "medium") also
-reads every page for the first month and is logged only: it never affects a decision.
+models (A Sonnet 5.5 and B gpt-6.2-astra, both at effort "high") the questions of judge instructions 4.0, and writes the
+answers, the decision and the cost to a private log. When both agree and the templates produce a line, it sends
+Harvey the alert it WOULD have posted, as a private Telegram message marked as such.
+
+Round 3 (owner, 13 Dec 2026): TWO models only. The Opus shadow reader is switched off: it is not called, no cost is
+reserved for it, and `status` says so. Its code path is kept behind one constant, SHADOW_READER (False); the settings key
+"shadow_until" that the install used to write is no longer read and the install removes it.
 
 It cannot post. It is given one function to send a message, and that function sends only to the owner's private chat.
 It never writes the record, the evidence or the observation log (those are what the publisher makes public).
@@ -12,6 +15,14 @@ or the two models disagreeing means nothing is sent and a private line is logged
 server that is posting calls the models; a page judged by one server is not paid for again by another; the keys are read
 from files readable only by the program and never printed or logged.
 
+quiet-v1 (13 Dec 2026): the live decision is qc.quiet.decide (rules R1 to R8 as amended by the owner), run in a separate
+process with a time limit, with judge instructions 3.3. The safety rules above stay: an error, a timeout, a refused,
+cut-off or doubled answer never posts; it is now HELD, which means a private message to the owner with the page and the
+failure (R8, at most one message per kind of failure every six hours, the rest listed), instead of a log line alone.
+`decide`, `check` and `would_post` below are kept unchanged for the patch-test comparison only; the live path does not use them.
+Round 3: instructions 4.0 add a block of facts built by code from the channel's own state (`facts_block`) and four fixed
+questions (timing, actor, status, covered) that qc.quiet maps to an outcome.
+
 Reading rules and checks are those of the patch test (tools/judge_v3_2/qc_judge32.py), copied here unchanged:
 the answer is the last JSON object with "alert"; the quoted sentence and scope words must be on the page; joint calls need
 two watched signers; a date alert needs both models' dates to agree; the dated repeat list, which does not silence a page
@@ -20,13 +31,24 @@ that itself moves a deadline earlier.
   python -m qc.judge keycheck <node.json>             are the two keys accepted? (a free request to each service)
   python -m qc.judge status <node.json>
   python -m qc.judge accept <node.json> <pages.json> <out.json> [--yes]    acceptance run on given pages (costs money)"""
-import os, re, sys, json, time, hashlib, threading, urllib.request, urllib.error, email.utils
+import os, re, sys, json, time, hashlib, threading, datetime, urllib.request, urllib.error, email.utils
 from concurrent.futures import ThreadPoolExecutor
 from . import fill
 from . import score_table_v2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROMPT_FILE, PROMPT_SHA = os.path.join(HERE, "judge_prompt_v3_2.txt"), "d09ff405a28a5f48"
+# quiet-v1 (13 Dec 2026): instructions 3.3 = 3.2 plus ruling 3 (a customer option is not the organisation's own date) and,
+# for an edited page, the list of its new sentences (R1). 3.2 is kept unchanged beside it.
+# Round 3 (13 Dec 2026): instructions 4.0 = the facts block built by code and the four reading questions (JUDGE-V4-DESIGN).
+# 3.3 and 3.2 are kept unchanged beside it.
+# Round 4 (13 Dec 2026): instructions 4.1 = 4.0 with the dry run's and the review's wording fixes (SOFT, OWN and
+# CUSTOMER_OPTION, joint statements, finals of drafts, progress reports, the allowed values). 4.0 is kept beside it.
+PROMPT_FILE, PROMPT_SHA = os.path.join(HERE, "judge_prompt_v4_3.txt"), "94c9ec8ae3506cf6"        # round 10
+PROMPT_FILE_V4_2, PROMPT_SHA_V4_2 = os.path.join(HERE, "judge_prompt_v4_2.txt"), "9c266181442969e9"
+PROMPT_FILE_V4_1, PROMPT_SHA_V4_1 = os.path.join(HERE, "judge_prompt_v4_1.txt"), "3f8fadcddca052f4"
+PROMPT_FILE_V4_0, PROMPT_SHA_V4_0 = os.path.join(HERE, "judge_prompt_v4_0.txt"), "38c5ddbd6b8a3d4c"
+PROMPT_FILE_V3_3, PROMPT_SHA_V3_3 = os.path.join(HERE, "judge_prompt_v3_3.txt"), "3cd766d616a79816"
+PROMPT_FILE_V3_2, PROMPT_SHA_V3_2 = os.path.join(HERE, "judge_prompt_v3_2.txt"), "d09ff405a28a5f48"
 SCORE_SHA = "49afb4eecdbd363f"
 TYPES = ("AHEAD_OF_SCHEDULE", "MIGRATION_MILESTONE", "CALL_TO_MIGRATE_NOW")
 WATCHED = ("Google, Microsoft, Cloudflare, OpenAI, Anthropic, Let's Encrypt, CA/Browser Forum, CCADB, NSA, NIST, "
@@ -36,6 +58,10 @@ MAX_OUT = 16000
 MODELS = {"A": {"model": "claude-sonnet-5-5", "api": "anthropic", "effort": "high"},
           "B": {"model": "gpt-6.2-astra", "api": "openai", "effort": "high"},
           "O": {"model": "claude-opus-5-5", "api": "anthropic", "effort": "medium", "shadow": True}}
+# The one place the Opus shadow reader is switched (owner, 13 Dec 2026: two models only). False: never called, nothing
+# reserved for it, not asked in an acceptance run, not checked by keycheck. Removing it is deleting "O" above and this line.
+SHADOW_READER = False
+ACTIVE = ("A", "B", "O") if SHADOW_READER else ("A", "B")
 # US$ per million tokens, input and output, read on the providers' own pages on 4 Dec 2026. judge.json may override.
 PRICES = {"claude-sonnet-5-5": [2.0, 10.0], "gpt-6.2-astra": [8.0, 40.0], "claude-opus-5-5": [4.0, 20.0]}
 API = {"anthropic": "https://api.anthropic.com/v1/messages", "openai": "https://api.openai.com/v1/responses"}
@@ -50,12 +76,45 @@ PUBLISHED = {"NIST": {2030: "2024-11-12", 2035: "2024-11-12"},
              "White House": {2030: "2026-06-22", 2031: "2026-06-22", 2035: "2022-05-04"},
              "NSA": {y: "2022-09-07" for y in range(2025, 2034)},
              "Department of War": {2030: "2026-06-23", 2031: "2026-06-23"}}
+# Round 4 (B4): what each published government deadline covers, as the facts block shows it to the judges (Build's reading
+# of the published documents; the same sources as onepost.GOVERNMENT_SEEDS).
+PUBLISHED_COVERS = {
+    "NIST": {2030: ["RSA and elliptic-curve algorithms in federal use deprecated (NIST IR 8547)"],
+             2035: ["RSA and elliptic-curve algorithms in federal use disallowed (NIST IR 8547)"]},
+    "UK NCSC": {2028: ["all organisations: discovery and migration plan"], 2031: ["all organisations: highest-priority migration"],
+                2035: ["all organisations: complete migration"]},
+    "White House": {2030: ["federal high value assets and high impact systems: key establishment (Executive Order 14412)"],
+                    2031: ["federal high value assets and high impact systems: digital signatures (Executive Order 14412)"],
+                    2035: ["US federal systems: mitigating quantum risk (National Security Memorandum 10)"]},
+    "NSA": {y: ["National Security Systems (CNSA 2.0 schedule, by system type)"] for y in range(2025, 2034)},
+    "Department of War": {2030: ["the Department's high-impact systems"], 2031: ["the entire force (all Department systems)"]}}
 ALIASES = {"google": "Google", "microsoft": "Microsoft", "cloudflare": "Cloudflare", "openai": "OpenAI", "anthropic": "Anthropic",
            "let's encrypt": "Let's Encrypt", "isrg": "Let's Encrypt", "ca/browser forum": "CA/Browser Forum", "ccadb": "CCADB",
            "nsa": "NSA", "national security agency": "NSA", "nist": "NIST", "department of war": "Department of War",
            "department of defense": "Department of War", "gsa": "GSA", "general services administration": "GSA",
            "white house": "White House", "omb": "White House", "office of management and budget": "White House",
            "ncsc": "UK NCSC", "uk ncsc": "UK NCSC", "bitcoin": "Bitcoin"}
+# Round 10 (B15): the full official names of the watched organisations and government bodies, and the organisation names
+# the configuration uses. Read for signers only (never for the thing a sentence names), and only as whole words.
+FULL_NAMES = {"national cyber security centre": "UK NCSC", "the national cyber security centre": "UK NCSC",
+              "uk national cyber security centre": "UK NCSC", "national institute of standards and technology": "NIST",
+              "u.s. national institute of standards and technology": "NIST", "us national institute of standards and technology": "NIST",
+              "dod": "Department of War", "dow": "Department of War", "u.s. department of defense": "Department of War",
+              "us department of defense": "Department of War", "u.s. department of war": "Department of War",
+              "us department of war": "Department of War", "the department of war": "Department of War",
+              "the department of defense": "Department of War", "the white house": "White House",
+              "the national security agency": "NSA", "u.s. national security agency": "NSA",
+              "internet security research group": "Let's Encrypt", "google chrome": "Google", "google cloud": "Google",
+              "microsoft corporation": "Microsoft", "cloudflare, inc.": "Cloudflare", "anthropic pbc": "Anthropic",
+              "u.s. general services administration": "GSA", "office of the national cyber director": "White House"}
+SIGNER_NAMES = dict(ALIASES, **FULL_NAMES)
+
+def name_on(n, hay):
+    """Round 10 (B15): the name n, normalised, is in the normalised text hay as whole words."""
+    n = norm(n)
+    return bool(n) and re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", hay) is not None
+
+QV = 4                        # round 4 (M2): the queue and outbox format; a line or file without it was written by older code
 EXPIRE = 24 * 3600            # a queued page older than this when a server takes over posting is logged, not judged
 SAME_URL_WINDOW = 3600        # a page another server judged up to an hour before this server stored it counts as judged
 
@@ -70,12 +129,127 @@ def template():
     return open(PROMPT_FILE, encoding="utf-8").read()
 
 # ---------------------------------------------------------------------------------------------------- the patch test's rules
-def fill_prompt(tpl, page, fetched):
-    """One pass over the template, so text inside a page can never be taken for a placeholder."""
-    clean = lambda x: re.sub(r"(?i)</?page>", "[tag removed]", x or "")
+def fill_prompt(tpl, page, fetched, new=None, ctx=None):
+    """One pass over the template, so text inside a page can never be taken for a placeholder.
+    new: for a page judged before, its sentences that are new in this version (R1); listed among the facts.
+    ctx: the state the rules read (qc.quiet.context), for instructions 4.0's facts block (`facts_block`)."""
+    # Page text can never close the page section (any spacing or case of the tag, F-43) or forge the [NEW] marker (any
+    # spacing, case or bracket form, S9): both are neutralised in the title and the text.
+    clean = lambda x: NEW_LIKE.sub("(new)", PAGE_TAG.sub("[tag removed]", x or ""))
+    listed, body = "", clean(page["text"][:CUT])
+    if new:
+        # Only a fixed line goes among the facts; the new sentences are marked inside the page text, which stays untrusted.
+        # S13: the places are found in the page text as stored (so a page's own "[ new ]" cannot hide a new sentence), with
+        # a mark the page cannot contain (control characters are taken out first); the page's own markers are then
+        # neutralised and the code's marks become [NEW].
+        listed = ("- This page was judged before. The sentences new in this version are marked [NEW] in the page text below "
+                  "(the marker is not part of the sentence).\n")
+        raw = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", page["text"][:CUT])
+        body = clean(mark_all_new(raw, new, mark="\x00")).replace("\x00 ", "[NEW] ")
     v = {"PUBLISHER": page["publisher"], "GOV": page["gov"], "WATCHED": WATCHED, "FETCHED": fetched,
-         "TITLE": clean(page["title"]), "BODY": clean(page["text"][:CUT])}
-    return re.sub(r"\{(PUBLISHER|GOV|WATCHED|FETCHED|TITLE|BODY)\}", lambda m: v[m.group(1)], tpl)
+         "TITLE": clean(page["title"]), "BODY": body, "NEW": listed}
+    if "{FACTS}" in tpl:
+        info = {}
+        v["FACTS"] = facts_block(page, fetched, ctx or {}, listed, info=info)
+        if info.get("cut"):
+            page["facts_cut"] = True                     # round 16: quiet.decide HOLDS a page whose facts block was cut
+    return re.sub(r"\{(PUBLISHER|GOV|WATCHED|FETCHED|TITLE|BODY|NEW|FACTS)\}", lambda m: v[m.group(1)], tpl)
+
+# Instructions 4.0: the facts block. Built by code only, from the configuration and the channel's own state (the signed
+# record, the dates held, the government dates published), never from the page being judged. Every value is cleaned
+# (one line, no page tag, no [NEW]-like marker, no braces) and capped; the whole block is at most FACTS_MAX characters:
+# the oldest standing alerts are dropped first, then the block is cut at a line.
+FACTS_MAX = 3000
+FACT_ITEM_MAX = 220
+STANDING_MAX = 10
+
+def _fact(x, n=FACT_ITEM_MAX):
+    x = re.sub(r"\s+", " ", str(x or ""))
+    x = NEW_LIKE.sub("(new)", PAGE_TAG.sub("[tag removed]", x)).replace("{", "(").replace("}", ")").replace("<", "(").replace(">", ")")
+    x = x.strip()
+    return x if len(x) <= n else x[:n - 3].rstrip() + "..."
+
+def facts_block(page, fetched, ctx, new_line="", info=None):
+    from . import quiet
+    org = quiet.family(page.get("publisher"))
+    gov = page.get("gov") == "yes"
+    try:
+        pday = quiet.page_day(page.get("date"))
+    except Exception:
+        pday = None                                       # F-29: an impossible date never stops the step
+    head = ["- Publisher of this page: %s" % _fact(page.get("publisher")),
+            "- Publisher is a US or UK government body: %s" % _fact(page.get("gov")),
+            "- Watched organisations: %s" % WATCHED,
+            "- Date the page was fetched: %s" % _fact(fetched, 40),
+            "- The page's own date: %s" % (pday.isoformat() if pday else "none")]
+    held = (ctx.get("company") or {}).get(org)
+    if held:
+        head.append("- Company-wide date this channel holds for %s: %s (%s)" % (
+            _fact(org, 60), _fact(held.get("raw"), 60), ("announced or posted %s" % _fact(held["day"], 20)) if held.get("day")
+            else "held by hand or from its plan page; day not recorded"))
+    else:
+        head.append("- Company-wide date this channel holds for %s: none" % _fact(org, 60))
+    if gov:
+        g = (ctx.get("gov_held") or {}).get(org) or {}
+        cov = (ctx.get("gov_covers") or {}).get(org) or {}
+        ys = sorted((int(y), d) for y, d in g.items())
+        what = lambda y: "; ".join(_fact(c, 120) for c in (cov.get(y) or cov.get(str(y)) or [])[:2])
+        groups = {}                                       # years with the same day and the same "covers" on one line
+        for y, d in ys[:30]:
+            groups.setdefault((_fact(d, 20), what(y)), []).append(str(y))
+        head.append("- Government deadlines %s has already published: %s" % (_fact(org, 60), "; ".join(
+            "%s (published %s%s)" % (", ".join(v), d, (", covers: " + w) if w else "") for (d, w), v in groups.items()) or "none"))
+    other = (ctx.get("hand_other") or {}).get(org) or []
+    if other:
+        head.append("- Other dates this channel holds for %s: %s" % (_fact(org, 60), "; ".join(
+            "%s for %s" % (_fact(x.get("raw"), 40), _fact(x.get("covers"), 120)) for x in other[:6])))
+    alerts = [x for x in ctx.get("standing") or [] if quiet.family(x.get("organisation") or org) == org][:STANDING_MAX]
+    tail = [new_line.rstrip("\n")] if new_line else []
+    def build(n):
+        lines = list(head)
+        if alerts[:n]:
+            lines.append("- Alerts this channel has posted for %s that still stand (most recent first):" % _fact(org, 60))
+            lines += ["  - %s, %s: %s" % (_fact(x.get("day"), 20), _fact(x.get("label"), 40), _fact(x.get("headline"))) for x in alerts[:n]]
+        else:
+            lines.append("- Alerts this channel has posted for %s that still stand: none" % _fact(org, 60))
+        return "\n".join(lines + tail) + "\n"
+    n = len(alerts)
+    out = build(n)
+    while len(out) > FACTS_MAX and n > 0:
+        n -= 1
+        out = build(n)
+    if len(out) > FACTS_MAX:
+        # Round 16 (B7a): the [NEW] line (the tail) is never the part cut: the held facts are cut instead, and the page is
+        # marked so that quiet.decide HOLDS it (the judges did not see every fact).
+        t = ("\n".join(tail) + "\n") if tail else ""
+        out = out[:FACTS_MAX - len(t)].rsplit("\n", 1)[0] + "\n" + t
+        if info is not None:
+            info["cut"] = True
+    return out
+
+PAGE_TAG = re.compile(r"<\s*/?\s*page", re.I)    # round 10 (A9): "<", an optional "/" and "page", whatever follows
+NEW_LIKE = re.compile(r"[\[［【〔(（]\s*new\s*[\]］】〕)）]", re.I)
+
+def mark_all_new(body, new, mark="[NEW]"):
+    """Put the [NEW] marker before the place each new sentence (normalised, as qc.quiet compares them) starts in the page
+    text: the whole sentence is matched, after the same normalising of spaces, quotes and dashes (F-28), so an old
+    sentence that starts the same way is never marked. Linear in the page text per sentence; the text is at most CUT."""
+    from .quiet import norm_map, norm
+    nb, where = norm_map(body)
+    at = set()
+    for x in sorted(set(new), key=len, reverse=True):
+        n = norm(x)
+        k = nb.find(n) if n else -1
+        while k >= 0 and where[k] in at:
+            k = nb.find(n, k + 1)
+        if k >= 0:
+            at.add(where[k])
+    for i in sorted(at, reverse=True):
+        body = body[:i] + mark + " " + body[i:]
+    return body
+
+def mark_new(body, sentence):
+    return mark_all_new(body, [sentence])
 
 _Q = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "“": '"', "”": '"', "„": '"',
                     "‟": '"', "″": '"', "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "―": "-",
@@ -96,9 +270,9 @@ def dates_agree(x, y):
     return bool(numbers(x) & numbers(y))
 
 def parse(text):
+    from .quiet import unfence
     t = (text or "").strip()
-    m = re.fullmatch(r"```[a-zA-Z]*\s*\n?(.*?)\n?\s*```", t, re.S)
-    alone = m.group(1).strip() if m else t
+    alone = unfence(t)                                   # linear (F-34); the same reading as the patch test's fence pattern
     try:
         a = json.loads(alone)
         if isinstance(a, dict) and "alert" in a:
@@ -147,7 +321,7 @@ def check(rec, page):
             out["why"] = "scope check"; return out
     if t == "CALL_TO_MIGRATE_NOW" and not gov:
         names = [x.strip() for x in str(a.get("signers") or "").split(";") if x.strip()]
-        watched = {ALIASES.get(norm(n)) for n in names if norm(n) in hay and ALIASES.get(norm(n))}
+        watched = {SIGNER_NAMES.get(norm(n)) for n in names if name_on(n, hay) and SIGNER_NAMES.get(norm(n))}   # round 10 (B15)
         out["signer_check"] = len(watched) >= 2
         if not out["signer_check"]:
             out["why"] = "signers check"; return out
@@ -247,6 +421,57 @@ def would_post_isolated(page, d, tracked_old=None, timeout=None):
     h = json.loads(p.stdout)
     return tuple(h) if h else None
 
+_QISO = r"""
+import sys, json
+sys.path.insert(0, sys.argv[1])
+from qc import quiet
+x = json.load(sys.stdin)
+print(json.dumps(quiet.decide(x["page"], x["a"], x["b"], x["ctx"]), default=list))
+"""
+
+_NISO = r"""
+import sys, json, re
+sys.path.insert(0, sys.argv[1])
+from qc import quiet
+x = json.load(sys.stdin)
+heads = [re.compile(h) for h in x["heads"]]
+print(json.dumps([s for s in quiet.new_sentences(x["text"], x["earlier"]) if not any(h.match(s) for h in heads)]))
+"""
+
+# Lines the page store writes around a watched page's added blocks: never page text, so never "new" (F-04).
+DIFF_HEADS = [r'^change to the watched page ".*"', r"^blocks added(, under the heading .*)?:$"]
+
+def new_isolated(text, earlier, heads=None, timeout=None):
+    """R1's comparison (qc.quiet.new_sentences) in a separate process with a time limit (F-35): it grows with the square
+    of the page's size and must never hold up the program. None if it did not finish."""
+    import subprocess
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        p = subprocess.run([sys.executable, "-I", "-c", _NISO, here], input=json.dumps({"text": text, "earlier": earlier, "heads": heads or []}),
+                           capture_output=True, text=True, timeout=timeout or TEMPLATE_TIMEOUT * 3)
+        if p.returncode != 0:
+            return None
+        return json.loads(p.stdout)
+    except Exception:
+        return None
+
+def decide_isolated(page, rec_a, rec_b, ctx, timeout=None):
+    """qc.quiet.decide in a separate process with a time limit (as the templates: an odd answer must never hold up the
+    posting program). A time-out or a fault is a HOLD with a message, never a post (R8)."""
+    import subprocess
+    keep = ("text", "err", "cut", "stop", "http")
+    slim = lambda r: {k: r.get(k) for k in keep} if isinstance(r, dict) else None
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        p = subprocess.run([sys.executable, "-I", "-c", _QISO, here], input=json.dumps({"page": page, "a": slim(rec_a), "b": slim(rec_b), "ctx": ctx}, default=list),
+                           capture_output=True, text=True, timeout=timeout or TEMPLATE_TIMEOUT * 3)
+        if p.returncode != 0:
+            raise RuntimeError("checks failed")
+        return json.loads(p.stdout)
+    except Exception as e:
+        return {"outcome": "hold", "reasons": ["R8: the program's checks did not finish (%s)" % type(e).__name__], "failure": True,
+                "checks": {}, "messages": [], "announce": [], "label": None, "headline": None, "type": None}
+
 # ---------------------------------------------------------------------------------------------------- the two services
 class Caller:
     """Calls one model. The key is held in memory only, sent in a header, and never put in any message this returns."""
@@ -322,7 +547,7 @@ class Caller:
                         listed = {m.get("id") for m in json.loads(r.read().decode("utf-8", "replace")).get("data", [])}
                     except Exception:
                         listed = None
-                    want = sorted({v["model"] for v in MODELS.values() if v["api"] == api})
+                    want = sorted({MODELS[m]["model"] for m in ACTIVE if MODELS[m]["api"] == api})
                     gone = [m for m in want if listed is not None and m not in listed]
                     out[api] = ("accepted, but this key is not offered %s" % ", ".join(gone)) if gone else "accepted (%s offered)" % ", ".join(want)
             except urllib.error.HTTPError as e:
@@ -353,8 +578,11 @@ class Judge:
     """Holds the queue position, what has been judged (here and by the other servers) and the month's spending.
     step() judges one page; it is called only while this server is posting."""
     def __init__(self, workdir, me, settings, keys, notify, send_peers, clock=time.time, caller=None, tracked=lambda org: None, settings_file=None,
-                 is_poster=lambda: True):
+                 is_poster=lambda: True, context=None):
         self.me, self.settings, self.clock, self.is_poster = me, settings, clock, is_poster
+        # quiet-v1: the state the rules read (held company-wide dates, government dates held, alerts already posted from
+        # each address), computed by the node from the signed record, the configuration and the plan pages, for every page.
+        self.context = context
         self.settings_file, self._settings_mtime = settings_file, None      # re-read when it changes: the public switch takes effect without a restart
         self.dir = os.path.join(workdir, "judge")
         os.makedirs(self.dir, exist_ok=True)
@@ -379,6 +607,17 @@ class Judge:
         self.last_beat = 0.0
         self.alarmed = s.get("alarmed", {})
         self.counts = s.get("counts", {"judged": 0, "would_post": 0, "expired": 0, "budget_stops": 0})
+        self.announced = list(s.get("announced", []))     # whole-organisation dates seen announced and logged (R4), from every server
+        self.r8 = s.get("r8", {})                         # R8 messages: kind -> {"last": t, "waiting": [[address, t]]} (rate limit)
+        for st in self.r8.values():
+            st["waiting"] = [w if isinstance(w, list) else [w, st.get("last", 0)] for w in st.get("waiting", [])]
+        self.too_old = [x if isinstance(x, list) else [x, 0] for x in s.get("too_old", [])]   # T8: [address, t] not judged, told in one message
+        self.too_old_sent = s.get("too_old_sent", 0)       # when the last T8 list was sent (by any server)
+        self.lone = [list(x) for x in s.get("lone", []) if isinstance(x, (list, tuple)) and len(x) == 2]   # round 5: [address, t]
+        self.lone_sent = s.get("lone_sent", 0)             # one judge saw an alert, the other none: told once a day
+        self.addr = s.get("addr", {})                      # R1 (F-02): address -> events decided from it (posted, held or silenced)
+        self.forgotten = s.get("forgotten", [])            # R4 (F-25): announced dates the owner removed: [{org, raw, until}]
+        self.seen_private = list(s.get("seen_private", []))  # round 18 (C): would-posts while private (hold a later repeat only)
         self.pool = ThreadPoolExecutor(3)
         self.outbox = os.path.join(self.dir, "outbox")                       # public alerts waiting for the posting thread
         os.makedirs(self.outbox, exist_ok=True)
@@ -421,6 +660,8 @@ class Judge:
     def cap(self):
         return float(self.settings.get("monthly_cap", 0) or 0)
     def shadow_on(self, now=None):
+        if not SHADOW_READER:
+            return False                                  # two models only (owner, 13 Dec 2026)
         until = self.settings.get("shadow_until")
         return bool(until) and time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock() if now is None else now)) < until
     def _save(self):
@@ -428,8 +669,14 @@ class Judge:
         cut = self.clock() - 30 * 86400                     # forget what is a month old: the queue expires after a day anyway
         self.done = {k: v for k, v in self.done.items() if v >= cut}
         self.urls = {k: v for k, v in self.urls.items() if v >= cut}
+        if len(self.addr) > self.ADDR_KEEP:               # the addresses decided longest ago are forgotten first
+            for u in sorted(self.addr, key=lambda u: max(e.get("seen") or "" for e in self.addr[u]))[:len(self.addr) - self.ADDR_KEEP]:
+                del self.addr[u]
         json.dump({"offset": self.offset, "done": self.done, "urls": self.urls, "spent": self.spent, "sent": self.sent[-2000:], "pending": self.pending,
-                   "alarmed": self.alarmed, "counts": self.counts}, open(tmp, "w"))
+                   "alarmed": self.alarmed, "counts": self.counts, "announced": self.announced[-500:], "r8": self.r8, "too_old": self.too_old,
+                   "too_old_sent": self.too_old_sent, "addr": self.addr, "forgotten": self.forgotten,
+                   "lone": self.lone[-500:], "lone_sent": self.lone_sent, "seen_private": self.seen_private[-500:]},
+                  open(tmp, "w"))
         os.replace(tmp, self.state_file)
     def _scrub(self, s):
         for k in self._secrets:
@@ -445,10 +692,142 @@ class Judge:
                 self.done[k] = max(self.done.get(k, 0), t)
             for u, t in (m.get("urls") or {}).items():
                 self.urls[u] = max(self.urls.get(u, 0), t)
+            for x in m.get("forgotten") or []:
+                self._forget(x)
+            for x in m.get("announced") or []:
+                self._announce(x)
+            for u, evs in (m.get("addr") or {}).items():
+                for e in evs or []:
+                    self._remember(u, e)
+            for x in m.get("seen_private") or []:                 # round 18 (C): a takeover holds the same repeats
+                self._seen_private(x)
+            for kind, st in (m.get("r8") or {}).items():          # F-30: a takeover finds the pages still to be told
+                mine = self.r8.setdefault(kind, {"last": 0, "waiting": []})
+                last = max(mine.get("last", 0), st.get("last", 0))
+                have = {(w[0], w[1]) for w in mine["waiting"]}
+                both = mine["waiting"] + [list(w) for w in st.get("waiting") or [] if (w[0], w[1]) not in have]
+                mine["last"], mine["waiting"] = last, [w for w in both if w[1] >= last]
+            self.too_old_sent = max(self.too_old_sent, m.get("too_old_sent") or 0)
+            have = {(w[0], w[1]) for w in self.too_old}
+            self.too_old = [w for w in self.too_old + [list(w) for w in m.get("too_old") or [] if (w[0], w[1]) not in have]
+                            if w[1] >= self.too_old_sent]
+            self.lone_sent = max(self.lone_sent, m.get("lone_sent") or 0)
+            have = {(w[0], w[1]) for w in self.lone}
+            self.lone = [w for w in self.lone + [list(w) for w in m.get("lone") or [] if isinstance(w, (list, tuple)) and len(w) == 2
+                                                 and (w[0], w[1]) not in have] if w[1] >= self.lone_sent]
             frm, mon = m.get("from"), m.get("month")
             if frm and mon and frm != self.me:
                 self.spent.setdefault(frm, {})[mon] = max(self.spent.get(frm, {}).get(mon, 0.0), float(m.get("spent") or 0.0))
             self._save()
+    def _seen_private(self, x):
+        """Round 18 (C): keep one privately-seen would-post, once."""
+        if isinstance(x, dict) and x not in self.seen_private:
+            self.seen_private.append({k: x.get(k) for k in ("org", "type", "new_date", "scope", "algs", "url", "day", "signers")})   # round 23 (F): signers
+    def _announce(self, x):
+        """Keep one whole-organisation date seen announced (R4), once; not one the owner removed (F-25)."""
+        if isinstance(x, dict) and x.get("org") and x.get("raw") and not self._removed(x) and not any(
+                (y.get("org"), y.get("raw"), y.get("url")) == (x.get("org"), x.get("raw"), x.get("url")) for y in self.announced):
+            self.announced.append({k: x.get(k) for k in ("org", "raw", "day", "url")})
+    @staticmethod
+    def _orgkey(o):
+        from .onepost import family
+        return re.sub(r"[^a-z0-9]", "", family(o or "").lower())         # S1: "lets encrypt" is "Let's Encrypt"
+    @staticmethod
+    def _rawkey(r):
+        return re.sub(r"^(?:by|in|before|until|from)\s+", "", re.sub(r"\s+", " ", str(r or "").strip().lower()).rstrip("."))
+    def _removed(self, a):
+        return any(self._orgkey(f.get("org")) == self._orgkey(a.get("org"))
+                   and (f.get("raw") in (None, "") or self._rawkey(f.get("raw")) == self._rawkey(a.get("raw")))
+                   and (a.get("day") or "") <= (f.get("until") or "") for f in self.forgotten)
+    def _forget(self, x):
+        if isinstance(x, dict) and x.get("org") and not any(
+                {k: f.get(k) for k in ("org", "raw", "until", "rid")} == {k: x.get(k) for k in ("org", "raw", "until", "rid")} for f in self.forgotten):
+            self.forgotten.append({k: x.get(k) for k in ("org", "raw", "until", "rid")})
+        self.announced = [a for a in self.announced if not self._removed(a)]
+    def forget_announced(self, org, raw=None, now=None, rid=None, made=None):
+        """The owner's command (F-25): a whole-organisation date seen announced no longer counts as held (all of the
+        organisation's, or only `raw`), on every server. A later announcement of it counts again.
+        S1 (round 4): a request (`rid`, the same on every server) is applied once in the whole cluster: a server that takes
+        over finds it in the shared list and does nothing again. It reaches back only to the day the owner made it (`made`),
+        never to a later announcement. Organisation and date match without regard to case or a leading "by". Returns the
+        entry with `removed` (the dates taken out) and `already` (done before, by this or another server)."""
+        now = self.clock() if now is None else now
+        with self.lock:
+            if rid and any(f.get("rid") == rid for f in self.forgotten):
+                return {"org": org, "raw": raw or None, "rid": rid, "removed": [], "already": True}
+            until = _iso(made if isinstance(made, (int, float)) and 0 < made <= now else now)[:10]
+            x = {"org": org, "raw": raw or None, "until": until, "rid": rid}
+            before = list(self.announced)
+            self._forget(x); self._save()
+            gone = [a for a in before if a not in self.announced]
+        try:
+            self.send_peers({"type": "judged", "from": self.me, "keys": {}, "urls": {}, "forgotten": [x]})
+        except Exception:
+            pass
+        return dict(x, removed=gone, already=False)
+    ADDR_KEEP, ADDR_EVENTS = 5000, 20
+    ADDR_SHARE_DAYS, ADDR_SHARE = 30, 400                  # S10: what each heartbeat repeats of the address memory
+    def _remember(self, u, e):
+        """R1 (F-02): an event decided from an address, kept (and repeated to the other servers) so a later version of the
+        page that names it again is silent."""
+        if not u or not isinstance(e, dict):
+            return
+        evs = self.addr.setdefault(u, [])
+        k = lambda x: (x.get("type"), (x.get("sentence") or "").strip().lower(), x.get("new_date"), x.get("signers"), x.get("outcome"))
+        same = [x for x in evs if k(x) == k(e)]
+        if not same:
+            evs.append(e)
+            del evs[:-self.ADDR_EVENTS]
+        elif e.get("private"):
+            # Round 23b (G17): "seen privately" (a would-post that ended unsent) survives the merge from a peer. It only ever
+            # turns ON (a HOLD of a later version), never off.
+            for x in same:
+                x["private"] = True
+    def _share(self, recent=None):
+        """F-30, F-36: what every server must hold alike, sent to the others with every report and every heartbeat: the
+        announced dates and the owner's removals, the events decided per address (recent: only those addresses), and the
+        R8 and T8 lists still to be told (so a server that takes over tells them)."""
+        if recent is not None:
+            addr = {u: self.addr[u] for u in recent if u in self.addr}
+        else:                                               # S10 (round 4): 30 days, the most recent ADDR_SHARE addresses
+            last = lambda evs: max((e.get("seen") or "") for e in evs) if evs else ""
+            since = _iso(self.clock() - self.ADDR_SHARE_DAYS * 86400)[:10]
+            fresh = sorted(((last(evs), u) for u, evs in self.addr.items() if last(evs) >= since), reverse=True)[:self.ADDR_SHARE]
+            addr = {u: self.addr[u] for _, u in fresh}
+        return {"announced": self.announced[-500:], "forgotten": self.forgotten, "addr": addr, "r8": self.r8,
+                "seen_private": self.seen_private[-500:],
+                "too_old": self.too_old, "too_old_sent": self.too_old_sent, "lone": self.lone[-500:], "lone_sent": self.lone_sent}
+    # R8: nothing lost silently, and a persistent failure does not send a message per page for ever. The first page of a
+    # kind of failure is told at once; later pages of the same kind are gathered and told together, at most one message per
+    # kind every R8_EVERY seconds, one day (listing up to 20 addresses and the count).
+    R8_EVERY = 24 * 3600                                 # round 8: at most once a day after the first
+    R8_NEW_MAX = 6                                       # round 10 (B17): new reasons told at once, at most this many a day
+    def _r8(self, kind, url, text, now):
+        fresh = kind not in self.r8
+        st = self.r8.setdefault(kind, {"last": 0, "waiting": []})
+        recent = sum(1 for x in self.r8.values() if now - x.get("last", 0) < self.R8_EVERY)
+        if fresh and recent >= self.R8_NEW_MAX:          # a storm of distinct reasons: gathered, told by the flush
+            st["last"] = now - self.R8_EVERY + 3600       # within the hour
+            st["waiting"].append([url or "(no address)", now])
+        elif now - st["last"] >= self.R8_EVERY:
+            more = [w[0] for w in st["waiting"]]
+            st["last"], st["waiting"] = now, []
+            extra = ("\n\nAlso since the last message, %d other page(s) for the same reason:\n%s" % (len(more), "\n".join(more[:20]))
+                     + ("\n(and %d more)" % (len(more) - 20) if len(more) > 20 else "")) if more else ""
+            self.notify("[judge, private] HELD, NOT POSTED: %s%s" % (text, extra))
+        else:
+            st["waiting"].append([url or "(no address)", now])
+    def _r8_flush(self, now):
+        for kind, st in self.r8.items():
+            if st["waiting"] and now - st["last"] >= self.R8_EVERY:
+                more = [w[0] for w in st["waiting"]]
+                st["last"], st["waiting"] = now, []
+                self.notify("[judge, private] HELD, NOT POSTED: %d page(s) since the last message, for the same reason (%s):\n%s%s"
+                            % (len(more), kind, "\n".join(more[:20]), "\n(and %d more)" % (len(more) - 20) if len(more) > 20 else ""))
+        if self.too_old:
+            self.notify("[judge, private] NOT JUDGED: %d page(s) waited more than a day in the queue and are more than 14 days old "
+                        "(rule T8). Their addresses:\n%s" % (len(self.too_old), "\n".join(w[0] for w in self.too_old[:50])))
+            self.too_old, self.too_old_sent = [], now
     def _alarm(self, what, text, now):
         key = "%s %s" % (what, self.month(now))
         if self.alarmed.get(key):
@@ -469,16 +848,37 @@ class Judge:
             return json.loads(line.decode("utf-8"))
         except Exception:
             return {"bad": True}
+    LONE_EVERY = 86400
+    def _daily(self, now):
+        """Round 5: once a day, the pages where one judge saw an alert and the other none (silent by rule, so a real miss is
+        visible without a message per page). Sent only when there is at least one; the list is shared between servers."""
+        if not self.lone_sent:
+            self.lone_sent = now
+            return
+        if now - self.lone_sent < self.LONE_EVERY:
+            return
+        if self.lone:
+            ads = sorted({w[0] for w in self.lone})
+            self.notify("[judge, private] Daily: pages where the judges disagreed (one saw an alert and the other none, or "
+                        "they saw alerts of different types): %d\n%s%s" % (
+                len(ads), "\n".join(ads[:50]), "\n(and %d more)" % (len(ads) - 50) if len(ads) > 50 else ""))
+        self.lone, self.lone_sent = [], now
+        self._save()
     def step(self, is_poster, now=None):
         """Judge at most one queued page. Only the server that is posting calls the models. Returns the log line or None."""
         if not is_poster:
             return None
         now = self.clock() if now is None else now
         with self.lock:
+            self._daily(now)
             item = self._next()
             if item is None:
+                if self.too_old:                                 # T8: one message for the pages not judged, once the queue is read
+                    self._r8_flush(now); self._save()
                 return None
-            if item.get("bad"):
+            if item.get("bad"):                                  # F-47: never dropped without a word
+                self._r8("unreadable queue line", None, "a line of the judge's queue could not be read, so the page it named was not "
+                         "judged (the page store's index has it)", now)
                 self._save(); return None
             key, url = item["key"], item.get("norm") or item.get("url")
             if key in self.done:                                 # judged here or by another server
@@ -490,28 +890,80 @@ class Judge:
                        "why": "the same address was judged by another server within the hour"}
                 self._log(rec); self._save(); return rec
             if now - item.get("t", now) > EXPIRE:
-                rec = {"t": _iso(now), "server": self.me, "key": key, "url": item.get("url"), "outcome": "expired",
-                       "why": "queued more than a day before this server started posting"}
-                self.counts["expired"] += 1; self._log(rec); self._save()
-                return rec
+                # T8 (quiet-v1, F2): a page that waited more than a day is judged and anything it would post is HELD, if it is
+                # no more than 14 days old; an older one is not judged and is listed in one message to the owner.
+                from . import quiet
+                utc = lambda x: datetime.datetime.fromtimestamp(x, datetime.timezone.utc).date()      # F-47: UTC, not server time
+                try:
+                    day = quiet.page_day(item.get("date"))      # F-29: an impossible date never stops the step
+                except Exception:
+                    day = None
+                day = day or utc(item.get("t", now))
+                if (utc(now) - day).days > 14:
+                    rec = {"t": _iso(now), "server": self.me, "key": key, "url": item.get("url"), "outcome": "expired",
+                           "why": "queued more than a day and more than 14 days old: not judged, listed for the owner (T8)"}
+                    self.counts["expired"] += 1; self.too_old.append([item.get("url") or key, now]); self._log(rec); self._save()
+                    return rec
+                item = dict(item, queued_hours=(now - item.get("t", now)) / 3600.0)
         return self._judge(item, now)
     def _judge(self, item, now):
+        from . import quiet
         page = {"publisher": item["publisher"], "gov": item["gov"], "title": item.get("title") or "", "text": item.get("text") or "",
-                "date": item.get("date") or "", "url": item.get("url")}
+                "date": item.get("date") or "", "url": item.get("url"), "cited_on": item.get("cited_on"),
+                "cite_unclear": item.get("cite_unclear")}
+        lost = False
         if not page["text"] and item.get("text_file"):
             try:
                 page["text"] = open(item["text_file"], encoding="utf-8").read()
             except OSError:
-                page["text"] = ""
+                page["text"], lost = "", True
+        # R1: the earlier versions of this address that were judged (an earlier page text, or its feed summary). An edit is
+        # judged only on its new sentences; a version with no new sentence is not sent to the models at all. An earlier
+        # version that cannot be read makes anything this page would post a HOLD (F-22), never a page judged as first seen.
+        earlier, missing = [x for x in (item.get("earlier_texts") or []) if isinstance(x, str)], False
+        for f in item.get("earlier_files") or []:
+            try:
+                earlier.append(open(f, encoding="utf-8").read())
+            except OSError:
+                missing = True
+        # F-01: T2 is measured from when the channel first stored this address (kept by the page store), for every version.
+        page.update(earlier_texts=earlier, earlier_missing=missing, kind=item.get("kind"),
+                    first_seen=not earlier and not item.get("changed") and item.get("kind") != "diff",
+                    arrived=_iso(item.get("t", now)), first_arrived=_iso(item.get("first_t") or item.get("t", now)),
+                    queued_hours=item.get("queued_hours") or 0, old_format=item.get("qv") != QV)
         rec = {"t": _iso(now), "server": self.me, "key": item["key"], "url": item.get("url"), "kind": item.get("kind"),
                "target": item.get("target"), "publisher": page["publisher"], "title": page["title"][:200]}
         if not page["text"].strip():
             rec.update(outcome="no text", why="the stored page has no readable text")
+            if lost:                                             # F-22: a stored text that cannot be read is told
+                self._r8("page text unreadable", page["url"], "the stored text of this page could not be read, so it was not "
+                         "judged: %s" % page["url"], now)
             return self._finish(item, rec, now, 0.0)
+        new = None
+        if earlier:
+            new = new_isolated(page["text"], earlier, DIFF_HEADS if item.get("kind") == "diff" else None)
+            if new is None:                                      # F-35: not worked out in time: judged whole, anything it would post HELD
+                page["r1_unknown"] = True
+            elif not new:
+                from .pagestore import norm_url
+                u0 = item.get("norm") or norm_url(page.get("url") or "")
+                with self.lock:
+                    held = [e for e in self.addr.get(u0, []) if e.get("outcome") == "hold"]
+                if held:                                         # round 10 (B14): text removed from a page with a held event
+                    rec.update(outcome="held", why="R1 (B14): the held page changed (no new sentence; text removed or moved)")
+                    self._r8("held page changed: %s" % u0, page["url"], "the held page changed: this version adds no sentence "
+                             "but differs from the one held (text removed or moved), so it was not judged again. Look at it "
+                             "before any post-held: %s\nThe held sentence: %s" % (page["url"], (held[-1].get("sentence") or "")[:300]), now)
+                    return self._finish(item, rec, now, 0.0)
+                rec.update(outcome="silent", why="R1: no sentence of this version is new (judged before)")
+                return self._finish(item, rec, now, 0.0)
         if not self.has_keys:
             rec.update(outcome="not judged", why="no AI keys on this server")
+            self._r8("judge not started", page["url"], "the judges are not started on this server (no AI keys), so this page "
+                     "was not judged: %s" % page["url"], now)
             return self._finish(item, rec, now, 0.0, judged=False)
-        prompt = fill_prompt(self.tpl, page, time.strftime("%Y-%m-%d", time.gmtime(item.get("t", now))))
+        ctx, ctx_ok = self._context(item, page)                  # before the prompt: instructions 4.0 show the judges these facts
+        prompt = fill_prompt(self.tpl, page, time.strftime("%Y-%m-%d", time.gmtime(item.get("t", now))), new=new, ctx=ctx)
         models = ["A", "B"]
         worst = worst_case(prompt, models, self.prices)
         if self.cap() <= 0 or self.month_spent(now) + worst > self.cap():
@@ -520,6 +972,7 @@ class Judge:
             self.counts["budget_stops"] += 1
             self._alarm("budget", "The monthly spending stop of US$%.2f is reached: pages are logged but not judged until next month "
                         "(or until the stop is raised)." % self.cap(), now)
+            self._r8("spending stop", page["url"], "the monthly spending stop is reached, so this page was not judged: %s" % page["url"], now)
             return self._finish(item, rec, now, 0.0, judged=False)
         if self.shadow_on(now):
             if self.month_spent(now) + worst_case(prompt, ["A", "B", "O"], self.prices) <= self.cap():
@@ -546,74 +999,145 @@ class Judge:
             self.pending = None
             self._save()
         try:
-            return self._decide_and_tell(item, page, rec, answers, models, spent, now)
-        except Exception as e:                                   # a fault in the checks: nothing is sent; the page is logged with its cost
+            return self._decide_and_tell(item, page, rec, answers, models, spent, now, ctx, ctx_ok)
+        except Exception as e:                                   # a fault in the checks: nothing posts; the page is logged with its cost
             rec.update(outcome="nothing", why="error in the checks: %s" % type(e).__name__, cost=round(spent, 6))
+            self._r8("error in the checks", page["url"], "the program's checks failed on this page (%s), so nothing was posted: %s"
+                     % (type(e).__name__, page["url"]), now)
             return self._finish(item, rec, now, 0.0)
-    def _decide_and_tell(self, item, page, rec, answers, models, spent, now):
-        tracked = None
+    def _context(self, item, page):
+        """(ctx, ok): the state the rules read for this page (qc.quiet.context, supplied by the node), with the events this
+        server has decided from the address (R1, F-02). ok False when it could not be read: nothing it would post posts."""
+        from .pagestore import norm_url
+        from . import quiet
         try:
-            tracked = self.tracked(page["publisher"])
+            ctx = self.context(page) if self.context else {"gov_held": {k: dict(v) for k, v in PUBLISHED.items()},
+                                                           "gov_covers": {k: dict(v) for k, v in PUBLISHED_COVERS.items()},
+                                                           "gov_country": quiet.config_countries()}
+            ok = True
         except Exception:
-            tracked = None
-        d = decide(page, answers["A"], answers["B"], tracked)
+            ctx, ok = {}, False
+        u = item.get("norm") or norm_url(page.get("url") or "")
+        with self.lock:                                          # R1 (F-02): events posted (record) and held or silenced (here)
+            ctx = dict(ctx, address_events=list(ctx.get("address_events") or []) + list(self.addr.get(u, [])),
+                       seen_private=list(self.seen_private))  # round 18 (C)
+        try:                                                     # round 21 (9a): would-posts waiting in the outbox count as posted
+            ctx["pending"] = [{"publisher": x.get("publisher"), "type": x.get("a_type"), "line": x.get("line"), "url": x.get("url")}
+                              for x in self.outbox_items() if x.get("line") and not x.get("hold_only")]
+        except Exception:
+            ctx["pending"], ok = [], False
+        return ctx, ok
+    def _decide_and_tell(self, item, page, rec, answers, models, spent, now, ctx=None, ctx_ok=True):
+        """quiet-v1: qc.quiet decides (post, hold or silent) from both answers, the page and the state the node supplies.
+        A hold goes to the owner privately with the reason and both answers (through the engine's held list when public, so
+        post-held can post it); a silence that a rule says to report sends one private message for the page."""
+        from . import quiet
+        from .pagestore import norm_url
+        if ctx is None:
+            ctx, ctx_ok = self._context(item, page)
+        u = item.get("norm") or norm_url(page.get("url") or "")
+        d = decide_isolated(page, answers["A"], answers["B"], ctx)
+        if not ctx_ok and d["outcome"] in ("post", "hold"):          # round 14: the reason is told on a hold too
+            d["outcome"] = "hold"; d["reasons"] = d["reasons"] + ["R3 (B6): the held dates could not be read right now"]
         rec["answers"] = {}
         for m in models:
-            r, j = answers[m], (d["a"] if m == "A" else d["b"] if m == "B" else check(answers[m], page))
-            rec["answers"][m] = {"model": MODELS[m]["model"], "effort": r.get("effort"), "alert": (j["answer"] or {}).get("alert"),
-                                 "passes_checks": j["yes"], "why": j["why"], "answer": j["answer"], "reasons_skipped": j["skipped"],
+            r = answers[m]
+            j = (d.get("checks") or {}).get(m) or {}
+            parsed = quiet.strict_parse(r.get("text"))[0] if not r.get("err") else None
+            if m == "O":
+                parsed = parse(r.get("text"))[0] if not r.get("err") else None
+            rec["answers"][m] = {"model": MODELS[m]["model"], "effort": r.get("effort"), "alert": (parsed or {}).get("alert"),
+                                 "passes_checks": j.get("status") == "pass", "why": "error" if r.get("err") else "; ".join(j.get("silence", []) + j.get("hold", [])),
+                                 "answer": parsed, "status": j.get("status"), "reasons_skipped": quiet.failure(r) if m != "O" else None,
                                  "in": r.get("in", 0), "out": r.get("out", 0), "thinking": r.get("think"), "seconds": r.get("s"),
                                  "error": r.get("err"), "cut": r.get("cut"), "stop": r.get("stop"), "cost": round(cost(r, MODELS[m]["model"], self.prices, None), 6),
                                  "shadow": bool(MODELS[m].get("shadow")), "text": (r.get("text") or "")[:4000]}
-        rec.update(decision={"post": d["post"], "type": d["type"], "why": d["why"], "date_rule_stopped": d["date_stop"],
-                             "repeat_rule_silenced": d["repeat"], "repeat_rule_not_applied_move_earlier": d["kept_by_move"]},
-                   score=d["score"], tracked_year=tracked, cost=round(spent, 6), seconds=round(max([a.get("s") or 0 for a in answers.values()] or [0]), 2))
+        rec.update(decision={"post": d["outcome"] == "post", "outcome": d["outcome"], "type": d.get("type"), "why": "; ".join(d["reasons"]),
+                             "reasons": d["reasons"], "label": d.get("label"), "headline": d.get("headline")},
+                   cost=round(spent, 6), seconds=round(max([a.get("s") or 0 for a in answers.values()] or [0]), 2))
         for m in ("A", "B"):
             if answers[m].get("http") in ("401", "403"):
                 self._alarm("key-" + MODELS[m]["api"], "The %s service refused the key (http %s). Nothing is judged until the key is replaced."
                             % (MODELS[m]["api"], answers[m]["http"]), now)
-        line = None
-        if d["post"]:
-            try:
-                h = would_post_isolated(page, d, tracked)
-            except TimeoutError:
-                h = None; rec["why_silent"] = "the templates took too long on this answer"
-            if h is None:
-                rec["outcome"], rec["why"] = "silent", "both agree, but a silence rule of the templates applies"
-            else:
-                line = fill.render(*h)
-                rec["outcome"], rec["would_post"] = "would post", line.replace("\nSource", "\nSource: %s" % page["url"])
-        else:
-            rec["outcome"] = "nothing"
-        out = self._finish(item, rec, now, 0.0)                  # the cost was counted above
+        with self.lock:
+            st = [((d.get("checks") or {}).get(m) or {}).get("status") for m in ("A", "B")]
+            ty = [((d.get("checks") or {}).get(m) or {}).get("type") for m in ("A", "B")]
+            if st.count("none") == 1 and None not in st:      # round 5: one judge saw an alert, the other none (silent)
+                self.lone.append([page.get("url") or item.get("key"), now])
+            elif "none" not in st and None not in st and None not in ty and ty[0] != ty[1]:
+                self.lone.append([page.get("url") or item.get("key"), now])   # round 10 (B16): two different alert types
+            # Round 16 (item 9): a judged page never writes a held date. A date is held only from a public post (the signed
+            # record, which quiet.company_dates reads) or by the owner's hand; a page that ends HOLD or SILENT, or is held
+            # later by the engine (stop switch, same event) or by a failed context read, writes nothing. The announced list
+            # is kept only for dates other servers already sent and for the owner's removals (forget).
+            for e in quiet.address_decided(page, d):
+                self._remember(u, dict(e, private=not self.public()))   # round 21 (10b): seen while private
+            if d["outcome"] == "post" and not self.public():      # round 18 (C): private would-post: remembered to HOLD a repeat
+                for x in quiet.private_seen(page, d, _iso(now)[:10]):
+                    self._seen_private(x)
+        line = fill.render(d["label"], d["headline"]) if d.get("headline") else None
         if line is not None:
-            tag = line.split("\n")[0]
-            if tag in self.sent:
-                rec["already_sent"] = True
-            elif self.public() and self.is_poster():
-                # Public: handed to the posting thread, which puts it in the signed record and the channel (or holds it
-                # while the stop switch is on) and sends Harvey a private copy. This thread never posts.
-                with self.lock:
-                    self.sent.append(tag); self.counts["queued_public"] = self.counts.get("queued_public", 0) + 1
-                label, headline = h
-                entry = {"key": item["key"], "line": tag, "page_key": item["key"], "label": label, "headline": headline, "t": now, "target": item.get("target"),
-                         "publisher": page["publisher"], "title": page["title"], "url": page["url"], "text": page["text"],
-                         "a": d["a"]["answer"], "b": d["b"]["answer"], "a_type": d["a"]["type"], "b_type": d["b"]["type"], "score": d["score"],
-                         "models": {m: MODELS[m]["model"] for m in ("A", "B")}, "prompt": PROMPT_SHA, "score_table": SCORE_SHA}
-                p = os.path.join(self.outbox, hashlib.sha256(tag.encode("utf-8")).hexdigest()[:24] + ".json")
-                with open(p + ".tmp", "w", encoding="utf-8") as f:
-                    f.write(self._scrub(json.dumps(entry, ensure_ascii=False)))
-                os.replace(p + ".tmp", p)
-                with self.lock:
-                    self._save()
+            rec["would_post"] = line.replace("\nSource", "\nSource: %s" % page["url"])
+        rec["outcome"] = {"post": "would post", "hold": "held", "silent": "silent" if line or d.get("messages") else "nothing"}[d["outcome"]]
+        out = self._finish(item, rec, now, 0.0)                  # the cost was counted above
+        detail = quiet.describe(d, page)
+        if d.get("messages"):                                    # ruling 1 and the read limit: one private message for the page
+            self.notify("[judge, private] %s" % "\n\n".join(d["messages"]))
+        if d["outcome"] == "hold" and line is None:              # nothing a typed yes could post: the page and the reason
+            kind = d.get("failure_kind") or ("checks" if d.get("failure") else None)
+            text = "%s\n\n%s" % ("; ".join(d["reasons"]), detail)
+            if kind:
+                self._r8(kind, page["url"], text, now)
+            elif not (self.public() and self.is_poster()):
+                self.notify("[judge, private] HELD, NOT POSTED: %s" % text)
+            if self.public() and self.is_poster():
+                # F-37: into the engine's held list too, so `held` shows it; post-held refuses it (there is no alert to post).
+                # A failure is told by the rate-limited message above, so the engine does not tell it again.
+                self._outbox({"key": item["key"], "line": None, "hold_only": True, "page_key": item["key"], "t": now, "target": item.get("target"),
+                              "publisher": page["publisher"], "title": page["title"], "url": page["url"], "hold": "; ".join(d["reasons"]),
+                              "held": True, "qv": QV,
+                              "detail": detail, "tell": not kind}, "hold\n" + item["key"])
+        if line is None or d["outcome"] == "silent":
+            with self.lock:
+                self._save()
+            return out
+        tag = line.split("\n")[0]
+        if tag in self.sent:                                     # F1: told, never a reason on its own to drop an alert
+            rec["already_sent"] = True
+        if tag in self.sent and not (self.public() and self.is_poster()):    # (public: the engine tells it, once: F-41)
+            self.notify("[judge, private] NOTE: this headline was sent before (%s). The wording alone no longer blocks it: the "
+                        "same-event check decides. Page: %s" % (tag, page["url"]))
+        if self.public() and self.is_poster():
+            # Public: handed to the posting thread, which puts it in the signed record and the channel (or holds it: a rule's
+            # hold, the same event, or the stop switch) and sends Harvey a private copy. This thread never posts.
+            with self.lock:
+                self.sent.append(tag); self.counts["queued_public"] = self.counts.get("queued_public", 0) + 1
+            a, b = d["checks"]["A"]["answer"], d["checks"]["B"]["answer"]
+            entry = {"key": item["key"], "line": tag, "page_key": item["key"], "label": d["label"], "headline": d["headline"], "t": now,
+                     "target": item.get("target"), "publisher": page["publisher"], "title": page["title"], "url": page["url"], "text": page["text"],
+                     "a": a, "b": b, "a_type": a.get("alert"), "b_type": b.get("alert"), "score": None,
+                     "models": {m: MODELS[m]["model"] for m in ("A", "B")}, "prompt": PROMPT_SHA, "score_table": SCORE_SHA,
+                     "hold": "; ".join(d["reasons"]) if d["outcome"] == "hold" else None, "detail": detail,
+                     "held": d["outcome"] == "hold", "qv": QV}           # S8: an explicit flag; M2: this version's format
+            self._outbox(entry, tag + "\n" + item["key"])
+        else:
+            with self.lock:
+                self.sent.append(tag)
+                k = "would_post" if d["outcome"] == "post" else "held"             # F-47: a hold is not counted as a would-post
+                self.counts[k] = self.counts.get(k, 0) + 1
+            if d["outcome"] == "hold":
+                self.notify("PRIVATE, NOT POSTED. HELD by a rule: %s\n\nThe alert it would be:\n%s\n\n%s" % ("; ".join(d["reasons"]), rec["would_post"], detail))
             else:
-                with self.lock:
-                    self.sent.append(tag); self.counts["would_post"] += 1
-                self.notify("PRIVATE, NOT POSTED. The judge would have posted this:\n\n%s\n\n%s, \"%s\". Sonnet: %s. Astra: %s. Score %s."
-                            % (rec["would_post"], page["publisher"], page["title"][:120], d["a"]["type"], d["b"]["type"], d["score"]))
-                with self.lock:
-                    self._save()
+                self.notify("PRIVATE, NOT POSTED. The judge would have posted this:\n\n%s\n\n%s, \"%s\". Sonnet: %s. Astra: %s."
+                            % (rec["would_post"], page["publisher"], page["title"][:120], d["checks"]["A"]["type"], d["checks"]["B"]["type"]))
+        with self.lock:
+            self._save()
         return out
+    def _outbox(self, entry, name):
+        p = os.path.join(self.outbox, hashlib.sha256(name.encode("utf-8")).hexdigest()[:24] + ".json")
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            f.write(self._scrub(json.dumps(entry, ensure_ascii=False)))
+        os.replace(p + ".tmp", p)
     def heartbeat(self, now=None, every=300.0):
         """Every server, posting or not, repeats its own spending this month to the others every few minutes, so a server
         that takes over knows the month's total even if a report after a page was lost."""
@@ -621,9 +1145,15 @@ class Judge:
         if now - self.last_beat < every:
             return False
         self.last_beat = now
+        if self.is_poster():
+            with self.lock:
+                self._r8_flush(now); self._save()
         mon = self.month(now)
         try:
-            self.send_peers({"type": "judged", "from": self.me, "keys": {}, "urls": {}, "month": mon, "spent": self.spent.get(self.me, {}).get(mon, 0.0)})
+            with self.lock:
+                share = self._share()
+            self.send_peers(dict({"type": "judged", "from": self.me, "keys": {}, "urls": {}, "month": mon, "spent": self.spent.get(self.me, {}).get(mon, 0.0)},
+                                 **share))
         except Exception:
             pass
         return True
@@ -638,8 +1168,8 @@ class Judge:
                 self.done[item["key"]] = now                     # (addresses are kept only from other servers' reports)
                 self.counts["judged"] += 1
             self._log(rec); self._save()
-            msg = {"type": "judged", "from": self.me, "keys": {item["key"]: now} if judged else {}, "urls": {url: now} if judged and url else {},
-                   "month": mon, "spent": mine[mon]}
+            msg = dict({"type": "judged", "from": self.me, "keys": {item["key"]: now} if judged else {}, "urls": {url: now} if judged and url else {},
+                        "month": mon, "spent": mine[mon]}, **self._share(recent=[url]))
         try:
             self.send_peers(msg)
         except Exception:
@@ -647,17 +1177,38 @@ class Judge:
         return rec
     # -- public alerts: read and cleared by the posting thread only --------------------------------------------------
     def outbox_items(self):
-        out = []
+        out, old = [], []
         for n in sorted(os.listdir(self.outbox)):
             if n.endswith(".json"):
                 try:
-                    out.append(dict(json.load(open(os.path.join(self.outbox, n), encoding="utf-8")), _file=n))
+                    e = json.load(open(os.path.join(self.outbox, n), encoding="utf-8"))
                 except Exception:                                  # unreadable: set aside and said, never left to block or vanish
                     try:
                         os.replace(os.path.join(self.outbox, n), os.path.join(self.outbox, n + ".unreadable"))
                     except OSError:
                         pass
                     self.notify("[judge, private] A waiting alert could not be read and was set aside (%s); nothing was posted." % n)
+                    continue
+                if not isinstance(e, dict) or e.get("qv") != QV:
+                    # M2 (round 4): written by an older version (before this install). Never published: moved aside to
+                    # outbox/old-format/ and listed for the owner in one message.
+                    d = os.path.join(self.outbox, "old-format")
+                    os.makedirs(d, exist_ok=True)
+                    try:
+                        os.replace(os.path.join(self.outbox, n), os.path.join(d, n))
+                    except OSError:
+                        continue
+                    e = e if isinstance(e, dict) else {}
+                    old.append("%s (%s)" % (str(e.get("line") or "?")[:200], str(e.get("url") or n)[:200]))
+                    with self.lock:
+                        self._log({"t": _iso(self.clock()), "server": self.me, "key": e.get("key"), "url": e.get("url"),
+                                   "outcome": "set aside, older format", "line": e.get("line")})
+                    continue
+                out.append(dict(e, _file=n))
+        if old:
+            self.notify("[judge, private] NOT POSTED: %d alert(s) waiting from before this install, in the older format, were set "
+                        "aside and will never be posted (outbox/old-format/):\n%s" % (len(old), "\n".join(old[:30])) +
+                        ("\n(and %d more)" % (len(old) - 30) if len(old) > 30 else ""))
         return sorted(out, key=lambda e: e.get("t", 0))
     def outbox_done(self, entry, outcome, alert_id=None, now=None):
         now = self.clock() if now is None else now
@@ -668,12 +1219,28 @@ class Judge:
         with self.lock:
             if outcome.startswith("posted"):
                 self.counts["posted_public"] = self.counts.get("posted_public", 0) + 1
+            # Round 19 (4): a would-post handed over while public that ends with nothing sent (the stop switch held it past a
+            # day, public posting was switched off, or this server stopped posting) is remembered like a private would-post:
+            # its one use is to HOLD a later repeat.
+            from . import quiet
+            if outcome.startswith(UNSENT) and entry.get("line") and not entry.get("hold") and not entry.get("hold_only") \
+                    and isinstance(entry.get("a"), dict) and isinstance(entry.get("b"), dict):
+                self._seen_private(quiet.seen_entry(entry.get("publisher") or "", entry["a"], entry["b"], entry.get("url"), _iso(now)[:10]))
+                # Round 23 (G): the address no longer counts as POSTED (a later version would be silenced as "already
+                # posted"): its events are marked as seen privately, so a later version is HELD, never silent
+                from .pagestore import norm_url
+                for e in self.addr.get(entry.get("norm") or norm_url(entry.get("url") or ""), []):
+                    if e.get("outcome") == "post":
+                        e["private"] = True
             self._log({"t": _iso(now), "server": self.me, "key": entry.get("key"), "url": entry.get("url"), "outcome": outcome,
                        "alert": alert_id, "line": entry.get("line")})
             self._save()
     def status(self, now=None):
         return {"keys": self.has_keys, "public": self.public(), "waiting_to_post": len([n for n in os.listdir(self.outbox) if n.endswith(".json")]), "month": self.month(now), "month_spent": round(self.month_spent(now), 2), "cap": self.cap(),
-                "shadow_until": self.settings.get("shadow_until"), "shadow_on": self.shadow_on(now), "counts": dict(self.counts)}
+                "shadow_until": self.settings.get("shadow_until") if SHADOW_READER else None, "shadow_on": self.shadow_on(now),
+                "shadow": "on" if SHADOW_READER else "off (two models only)", "counts": dict(self.counts)}
+
+UNSENT = ("dropped", "private again", "not posted, this server stopped")   # round 19 (4): outbox endings with nothing sent
 
 def _iso(t):
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
@@ -747,7 +1314,7 @@ def settings_for(nc):
     return s, keys
 
 # ---------------------------------------------------------------------------------------------------- command line
-def accept(nc, pages_file, out_file, yes=False, cap=12.0, caller=None, log=print, models=("A", "B", "O")):
+def accept(nc, pages_file, out_file, yes=False, cap=12.0, caller=None, log=print, models=ACTIVE):
     """Acceptance run: the given pages through the same code as the live judge (fill_prompt, the three models, check and
     decide), with no queue, no Telegram and no effect on the month's spending. Writes every answer to out_file."""
     settings, keys = settings_for(nc)
@@ -770,8 +1337,12 @@ def accept(nc, pages_file, out_file, yes=False, cap=12.0, caller=None, log=print
         json.dump(store, open(out_file + ".tmp", "w")); os.replace(out_file + ".tmp", out_file)
     unknown = store.get("meta", {}).get("unknown", 0.0)          # calls that timed out: counted at their worst case
     lock = threading.Lock()
+    # S12 (round 4): the facts block of the live judge's default state (the government deadlines published), never "nothing held".
+    from . import quiet
+    actx = {"gov_held": {k: dict(v) for k, v in PUBLISHED.items()}, "gov_covers": {k: dict(v) for k, v in PUBLISHED_COVERS.items()},
+            "gov_country": quiet.config_countries()}
     def one(p, m):
-        prompt = fill_prompt(tpl, p, "2026-12-03")
+        prompt = fill_prompt(tpl, p, "2026-12-03", ctx=actx)
         return p, m, call(m, prompt)
     with ThreadPoolExecutor(8) as pool:
         futs, i = [], 0
@@ -819,9 +1390,9 @@ def main(argv):
         print(json.dumps(s.get("counts", {})))
         return 0
     if cmd == "accept":
-        models = next((a.split("=", 1)[1] for a in argv if a.startswith("--models=")), "ABO")
+        models = next((a.split("=", 1)[1] for a in argv if a.startswith("--models=")), "".join(ACTIVE))
         cap = float(next((a.split("=", 1)[1] for a in argv if a.startswith("--cap=")), "12"))
-        accept(nc, argv[3], argv[4], yes="--yes" in argv, cap=min(cap, 12.0), models=tuple(m for m in models if m in MODELS))
+        accept(nc, argv[3], argv[4], yes="--yes" in argv, cap=min(cap, 12.0), models=tuple(m for m in models if m in ACTIVE))
         return 0
     if cmd == "report":
         print(report(nc["workdir"], nc["me"]))

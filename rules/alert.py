@@ -255,7 +255,7 @@ def first_line(a):
 def render(a, feed_url, evidence_base):
     """The Telegram text for a record entry. Entries made with the step 10f layout (layout "10f") are the first line, then
     the word Source linking to the alert's page in the public record. Every earlier entry renders exactly as it was posted."""
-    if a.get("type") == "reset":                             # the record's first entry after a reset: said in the record, never posted
+    if a.get("type") in ("reset", "note"):                   # said in the record, never posted (a note: 11 Dec 2026)
         return Msg(a["what_changed"])
     if a.get("layout") == "10f":
         m = Msg("%s\nSource" % first_line(a))

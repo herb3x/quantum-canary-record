@@ -10,6 +10,8 @@ from .rules import classify, PUBLIC, PRIORITY
 from .dates import normalise
 from .alert import Feed, digest, canonical, sentence, render
 from . import words
+from . import onepost
+from . import quiet
 
 # Confirmation settings (rule table v1.2). Overridable in the configuration under "confirm".
 DEFAULT_CONFIRM = {"vantages": 3, "signed_quorum": 1, "unsigned_quorum": 2}
@@ -29,6 +31,15 @@ def _would_say(t, code, detail):
         return sentence(code, dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role")))
     except Exception:
         return None
+
+# Round 4: only the answer fields the judges are asked for go into the public record, each as text of bounded length; any
+# other key a reply carries (a page can induce them) is left out.
+ANSWER_KEYS = ("alert", "sentence", "scope", "scope_words", "old_date", "new_date", "signatures_named", "signature_words", "signers",
+               "timing", "actor", "status", "covered")
+
+def public_answer(a):
+    a = a if isinstance(a, dict) else {}
+    return {k: (a[k] if isinstance(a[k], str) else "")[:2000] for k in ANSWER_KEYS if k in a}
 
 class Engine:
     def __init__(self, cfg, workdir, signing_key, sink, rule_digest):
@@ -320,6 +331,8 @@ class Engine:
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe}
         if code != "N1_post_matches_watch_list":           # retired (step 10f); kept only so an old entry still renders as posted
             body["layout"] = "10f"
+        if self._held(body, now, t["id"]):
+            return None
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a
@@ -345,20 +358,205 @@ class Engine:
         Called only by the posting thread, only when public posting is on and the stop switch is off."""
         if os.path.exists(self.sink.kill):
             return None
-        dedupe = digest({"judge_line": e["line"]})
-        if self.feed.has(dedupe) or any((x.get("facts") or {}).get("page_key") == e.get("page_key") for x in self.feed.entries
-                                        if x.get("rule") == "J_text_judge" and e.get("page_key")):
-            return None                                        # the same line, or the same page (two servers, worded differently)
+        if e.get("hold_only"):                                 # a page held with no alert to post (F-37): listed by `held`
+            self.hold_page(e, now)
+            return None
+        # quiet-v1 (F1, F-27): the wording of a headline never blocks an alert: onepost decides whether it is the same event.
+        # Only the same page (the same text, judged by two servers) is one alert; when that stops one, the owner is told.
+        dedupe = digest({"judge_line": e["line"], "page_key": e.get("page_key") or e.get("key")})
+        twin = [x.get("id") for x in self.feed.entries if x.get("dedupe") == dedupe or (e.get("page_key") and x.get("rule") == "J_text_judge"
+                and (x.get("facts") or {}).get("page_key") == e.get("page_key"))]
+        if twin:
+            gone = quiet.withdrawn_ids(self.feed.entries)
+            self._private(
+                "NOT POSTED: this page, with this text, is already in the record as %s%s. Nothing went to the channel or X.\n%s\nSource: %s"
+                % (", ".join(twin), " (withdrawn; a page is never posted twice)" if set(twin) & gone else "", e["line"], e.get("url")))
+            return None
+        same_line = [x.get("id") for x in self.feed.entries if x.get("rule") == "J_text_judge" and (x.get("facts") or {}).get("line") == e["line"]]
+        if same_line:
+            getattr(self.sink, "private", self.sink.operational)(
+                "NOTE: a text alert has the same headline as %s, from another page (%s). The headline alone no longer blocks it: "
+                "the same-event check decides." % (", ".join(same_line), e.get("url")))
         h = self._store(e["text"].encode("utf-8"))
         body = {"type": self.JUDGE_TIERS[e["label"]], "code": "J", "rule": "J_text_judge", "organisation": e["publisher"], "target_id": e.get("target"),
                 "role": None, "before": None, "after": None, "schedule": None, "what_changed": e["line"],
                 "facts": {"words": {"org": e["publisher"]}, "line": e["line"], "label": e["label"], "headline": e["headline"], "page_key": e.get("page_key"),
                           "page_title": e.get("title"), "page_url": e.get("url"),
                           "judge": {"models": e["models"], "instructions": e["prompt"], "score_table": e["score_table"], "score": e.get("score"),
-                                    "A": e["a"], "B": e["b"], "both": e["a_type"]}},
+                                    "A": public_answer(e["a"]), "B": public_answer(e["b"]), "both": e["a_type"]}},
                 "evidence": [{"sha256": {"page_text": h}}], "evidence_class": "text-judged", "source_url": e.get("url"),
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe, "layout": "10f"}
+        # S8 (round 4): `held` is an explicit boolean from the judge; anything but False (missing, a string) is a hold, and a
+        # reason given is a hold too. A quiet-v1 rule held it (qc.quiet): private, post-held can post it.
+        if e.get("held") is not False or e.get("hold"):
+            self._held(body, now, e.get("target"), reason=e.get("hold") or "held by a rule (no reason given)", detail=e.get("detail"))
+            return None
+        if self._held(body, now, e.get("target")):
+            return None
+        a = self.feed.append(body, now[:4])
+        self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
+        return a
+
+    # ---- one event posts once (Harvey, 7 Dec 2026; Tests' bar, step-tests.md)
+    def _held(self, body, now, target, reason=None, detail=None):
+        """True if this alert is the same event as one already posted (qc.onepost): it then goes to no channel, only to
+        Harvey privately and to the private log, and waits in held.jsonl in case he posts it after all. The memory is the
+        signed record, which every server holds, so a server that takes over decides the same way.
+        reason: a quiet-v1 rule's reason (qc.quiet): held the same way, whatever onepost says; the
+        message then carries the reason and both judges' answers (detail)."""
+        f = onepost.fields_from_entry(body)
+        if reason is None and (not f or f.get("path") == "other"):
+            return False
+        if f and f.get("path") != "other":
+            f = dict(f, seen=now)
+            body["event"] = {k: v for k, v in f.items() if k != "id"}   # kept in the signed entry, so later decisions read the same fields
+        mem = onepost.memory(self.feed.entries, self.cfg) if f and f.get("path") != "other" else []
+        dec, label = onepost.decide(f, mem) if mem or (f and f.get("path") != "other") else ("post", None)
+        if reason is not None:                                 # F-23: a rule's hold still says when it repeats a posted alert
+            return self._hold_for(body, now, target, reason, detail, repeats=label if dec == "hold" else None)
+        if dec != "hold":
+            return False
+        hid = "H-" + digest({"held": body["dedupe"]})[:10]
+        self.last_held = hid
+        seen_before = any(x.get("held_id") == hid for x in self.held())
+        text = render(dict(body, id="(held)", seq=0), self.cfg["feed_url"], self.cfg["evidence_base"])
+        item = {"held_id": hid, "t": now, "repeats": label, "body": body, "text": str(text), "link": getattr(text, "link", None)}
+        if not seen_before:
+            with open(os.path.join(self.dir, "held.jsonl"), "a", encoding="utf-8") as fh:
+                fh.write(canonical(item).decode() + "\n")
+        self._log("grey.jsonl", {"t": now, "target": target, "code": "held_same_event", "held_id": hid, "repeats": label, "event": body["event"]})
+        orig = next((x for x in self.feed.entries if x.get("id") == label), None)
+        if not seen_before:
+            was = render(orig, self.cfg["feed_url"], self.cfg["evidence_base"]) if orig else label
+            getattr(self.sink, "private", self.sink.operational)("HELD, NOT POSTED: the same event as %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s\n\n"
+                              "Already posted as %s:\n%s\n\nTo post the held alert after all: bash ~/Downloads/qc-judge-public.sh post-held %s"
+                              % (label, text, ("\n" + item["link"]) if item["link"] else "", label, was, hid))
+            if orig and onepost.joint(onepost.fields_from_entry(orig), f):
+                self._also_by(orig, body, f, hid, now)     # bar line G: one statement from two organisations
+        return True
+
+    def _hold_for(self, body, now, target, reason, detail, repeats=None):
+        """quiet-v1: hold an alert for a rule's reason (onepost's machinery: held.jsonl, grey.jsonl, a private message,
+        post-held). The message names the rule and carries both judges' answers, and says when the alert is also the same
+        event as one already posted (F-23)."""
+        hid = "H-" + digest({"held": body["dedupe"]})[:10]
+        self.last_held = hid
+        seen_before = any(x.get("held_id") == hid for x in self.held())
+        text = render(dict(body, id="(held)", seq=0), self.cfg["feed_url"], self.cfg["evidence_base"])
+        item = {"held_id": hid, "t": now, "repeats": repeats, "reason": reason, "body": body, "text": str(text), "link": getattr(text, "link", None)}
+        if repeats:
+            reason = "%s; it is ALSO the same event as %s, already posted" % (reason, repeats)
+        if not seen_before:
+            with open(os.path.join(self.dir, "held.jsonl"), "a", encoding="utf-8") as fh:
+                fh.write(canonical(item).decode() + "\n")
+        self._log("grey.jsonl", {"t": now, "target": target, "code": "held_by_rule", "held_id": hid, "reason": reason, "event": body.get("event")})
+        if not seen_before:
+            getattr(self.sink, "private", self.sink.operational)("HELD, NOT POSTED: %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s\n\n%s\n\n"
+                              "To post the held alert after all: bash ~/Downloads/qc-judge-public.sh post-held %s"
+                              % (reason, text, ("\n" + item["link"]) if item["link"] else "", detail or "", hid))
+        return True
+
+    def _private(self, text):
+        """A private message to the owner (the sink's private channel, else its operational one, if it has either)."""
+        f = getattr(self.sink, "private", None) or getattr(self.sink, "operational", None)
+        if f:
+            f(text)
+
+    def hold_page(self, e, now):
+        """F-37: a page held with no alert that could be posted (no headline: a judge failure, a page longer than the read
+        limit, two judges on different things, a date the templates cannot print). It is listed by `held` so the owner
+        sees it; post-held refuses it. Told once (the judge has already told a failure, at most every six hours)."""
+        hid = "H-" + digest({"held_page": e.get("page_key") or e.get("key"), "reason": e.get("hold")})[:10]
+        self.last_held = hid
+        seen_before = any(x.get("held_id") == hid for x in self.held())
+        item = {"held_id": hid, "t": now, "repeats": None, "reason": e.get("hold"), "body": None, "postable": False,
+                "text": "NO ALERT TO POST (page held): %s\nSource: %s" % ((e.get("title") or "")[:150], e.get("url")), "link": e.get("url")}
+        if not seen_before:
+            with open(os.path.join(self.dir, "held.jsonl"), "a", encoding="utf-8") as fh:
+                fh.write(canonical(item).decode() + "\n")
+        self._log("grey.jsonl", {"t": now, "target": e.get("target"), "code": "held_page_no_alert", "held_id": hid, "reason": e.get("hold"), "url": e.get("url")})
+        if not seen_before and e.get("tell", True):
+            self._private(
+                "HELD, NOT POSTED: %s. Nothing went to the channel or X. There is no alert that could be posted (no headline); the "
+                "page is listed as %s by `held`.\n\n%s" % (e.get("hold"), hid, e.get("detail") or ("Page: %s" % e.get("url"))))
+        return hid
+
+    def held(self):
+        p = os.path.join(self.dir, "held.jsonl")
+        out = []
+        if os.path.exists(p):
+            for line in open(p, encoding="utf-8"):
+                try:
+                    out.append(json.loads(line))
+                except ValueError:
+                    pass
+        return out
+
+    def _also_by(self, orig, body, f, hid, now):
+        """A record note (never posted) that the posted alert's statement was also published by another organisation, seen
+        on that organisation's own page and held as the same statement. The posting server then edits the channel message to
+        name both (qc.cluster); X keeps its first wording (Harvey, 11 Dec)."""
+        org = onepost.family(body.get("organisation"))
+        named = {onepost.family(orig.get("organisation"))} | {onepost.family((n.get("facts") or {}).get("also_by")) for n in self.feed.entries
+                                                              if n.get("type") == "note" and n.get("about") == orig["id"] and n.get("rule") == "same_statement_also_by"}
+        if org in named:
+            return None
+        return self.note(orig["id"], "same_statement_also_by", "%s published the same statement on its own page (%s), seen %s; held as the same event, not posted."
+                         % (org, (body.get("facts") or {}).get("page_url") or body.get("source_url") or "address not known", now),
+                         {"also_by": org, "page_url": (body.get("facts") or {}).get("page_url") or body.get("source_url"), "held_id": hid,
+                          "sentence": f.get("sentence")}, now, organisation=org)
+
+    def note(self, about, rule, text, facts, now, organisation=None):
+        """A signed note in the record about an alert. Never posted to the channel or X. The same note is never made twice."""
+        dedupe = digest({"note": rule, "about": about, "facts": facts.get("also_by") or text})
+        if self.feed.has(dedupe):
+            return None
+        orig = next(x for x in self.feed.entries if x.get("id") == about)
+        body = {"type": "note", "code": "N", "rule": rule, "about": about, "organisation": organisation or orig.get("organisation"),
+                "target_id": orig.get("target_id"), "role": None, "what_changed": text, "schedule": None, "evidence": [],
+                "evidence_class": orig.get("evidence_class"), "source_url": facts.get("page_url") or orig.get("source_url"),
+                "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest, "confirmed_utc": now, "published_utc": now,
+                "corrects": None, "dedupe": dedupe, "facts": dict(facts, words={"org": organisation or orig.get("organisation")})}
+        return self.feed.append(body, now[:4])
+
+    def publish_held(self, item, now):
+        """Harvey's command: post a held alert after all. Into the record and the channel as it would have gone; the
+        same alert never twice."""
+        if os.path.exists(self.sink.kill) or not isinstance(item.get("body"), dict):
+            return None                                        # a page held with no alert (F-37): nothing to post
+        body = dict(item["body"], confirmed_utc=now, published_utc=now, posted_after_hold=item["held_id"])
+        if self.feed.has(body["dedupe"]):
+            return None
+        f = onepost.fields_from_entry(body)
+        if f and f.get("path") != "other":                     # F-23: never a repeat the owner was not told of when he typed yes
+            dec, label = onepost.decide(dict(f, seen=now), onepost.memory(self.feed.entries, self.cfg))
+            if dec == "hold" and label != item.get("repeats"):
+                self._private(
+                    "NOT POSTED: held alert %s is the same event as %s, already posted, which its HELD message did not say. "
+                    "Nothing went to the channel or X." % (item["held_id"], label))
+                return None
+            # Round 21 (9b): a NEWER post of the same event since this was held (onepost.decide stops at the first match, so
+            # the newer one is checked on its own): refused, with the reason.
+            newer = [(e["id"], g) for e in self.feed.entries if (e.get("published_utc") or "") > (item.get("t") or "")
+                     for g in [onepost.fields_from_entry(e)] if g and g.get("path") != "other"]
+            gone = {e.get("corrects") for e in self.feed.entries if e.get("type") == "correction"}
+            newer = [(i, g) for i, g in newer if i not in gone]
+            dec2, label2 = onepost.decide(dict(f, seen=now), newer) if newer else ("post", None)
+            if dec2 == "hold":
+                self._private(
+                    "NOT POSTED: held alert %s is the same event as %s, posted after it was held. Nothing went to the channel or X."
+                    % (item["held_id"], label2))
+                return None
+            # Round 23 (I): ANY post for the same publisher and alert type since the hold (not only one onepost calls the same
+            # event, nor only the one the HELD message named): refused, naming that post. The owner can look and decide.
+            kin = [i for i, g in newer if g.get("path") == f.get("path") == "judge" and g.get("type") == f.get("type")
+                   and onepost.family(g.get("organisation") or "") == onepost.family(f.get("organisation") or "")]
+            if kin:
+                self._private(
+                    "NOT POSTED: held alert %s: %s posted %s for the same publisher and alert type after it was held. Nothing "
+                    "went to the channel or X. Look at both before asking again." % (item["held_id"], f.get("organisation"), kin[0]))
+                return None
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a
