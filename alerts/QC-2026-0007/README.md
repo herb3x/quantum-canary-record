@@ -7,6 +7,10 @@ AHEAD OF SCHEDULE: Cloudflare gives January 2027 for private ML-DSA certificates
 Source
 ```
 
+## Notes in the record about this alert
+
+- [QC-2026-0008](../QC-2026-0008/README.md): QC-2026-0007 came from the same Cloudflare page as QC-2026-0006, judged again after Cloudflare edited a few words of it, with the same faults. The owner removed its channel and X messages on 13 Dec 2026. It stays in this record.
+
 In the channel, the word Source links to this page: https://blog.cloudflare.com/pq-your-domain/
 
 Signed by server `qc-1`. Entry 6 in [the record](../../record/feed.jsonl).

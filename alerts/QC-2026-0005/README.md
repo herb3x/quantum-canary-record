@@ -7,6 +7,10 @@ MIGRATION MILESTONE: Google reports ML-DSA (post-quantum) signatures now in use
 Source
 ```
 
+## Notes in the record about this alert
+
+- [QC-2026-0010](../QC-2026-0010/README.md): QC-2026-0005 reported a change Google had made in March 2026, nine months before (a recap of work already done, not a new change). The owner removed its channel and X messages on 12 Dec 2026. It stays in this record.
+
 In the channel, the word Source links to this page: https://blog.google/security/post-quantum-security-on-android/
 
 Signed by server `qc-1`. Entry 4 in [the record](../../record/feed.jsonl).

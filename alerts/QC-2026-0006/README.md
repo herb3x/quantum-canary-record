@@ -7,6 +7,10 @@ AHEAD OF SCHEDULE: Cloudflare gives January 2027 for a post-quantum certificate 
 Source
 ```
 
+## Notes in the record about this alert
+
+- [QC-2026-0011](../QC-2026-0011/README.md): QC-2026-0006 compared Cloudflare’s January 2027 date with 2029, a year Cloudflare had already moved to 2027 on 3 Dec 2026, and the date was when customers can switch a setting on, not Cloudflare’s own date. The owner removed its channel and X messages on 12 Dec 2026. It stays in this record.
+
 In the channel, the word Source links to this page: https://blog.cloudflare.com/pq-your-domain/
 
 Signed by server `qc-1`. Entry 5 in [the record](../../record/feed.jsonl).

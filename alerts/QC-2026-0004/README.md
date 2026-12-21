@@ -7,6 +7,10 @@ AHEAD OF SCHEDULE: OpenAI moves its date from several years out to the first hal
 Source
 ```
 
+## Notes in the record about this alert
+
+- [QC-2026-0009](../QC-2026-0009/README.md): QC-2026-0004 was the same event as QC-2026-0003: the same joint statement, on OpenAI’s site 36 minutes later. Its channel and X messages were removed by the owner on 5 Dec 2026 at about 18:59 Paris.
+
 In the channel, the word Source links to this page: https://openai.com/index/joint-statement-recent-advances-cryptography
 
 Signed by server `qc-1`. Entry 3 in [the record](../../record/feed.jsonl).
