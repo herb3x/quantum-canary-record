@@ -34,3 +34,5 @@
 {"sha256":{"doc":"21dee05d5bc28d3f7c44db049c1956f0a97334c283c45a7a31ff935cc8abddee"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-22T12:59:33Z","target":"D-CHROME","vantage":1}
 {"sha256":{"doc":"d180b04fd06d1b3454e41ddc113931dea1216d8090ea26e4c64bc8e6447aa233"},"state":"754b8151e41bd3f21068c7a7b0f0754dfa96abde56f05a3c1bf0eba2cebf4342","t":"2026-12-22T14:15:42Z","target":"N-MTCG","vantage":0}
 {"sha256":{"doc":"6db38c0cb9a6375257ef9a698fccf3fe91da1f765625c3589980a3ed8e5c8fab"},"state":"e3ab9730e3a08aff7160dcdd1bcd30c17de65535c6fca308764e546df2bcc49f","t":"2026-12-22T14:15:42Z","target":"N-MTCG","vantage":1}
+{"sha256":{"doc":"d180b04fd06d1b3454e41ddc113931dea1216d8090ea26e4c64bc8e6447aa233"},"state":"754b8151e41bd3f21068c7a7b0f0754dfa96abde56f05a3c1bf0eba2cebf4342","t":"2026-12-22T14:29:19Z","target":"N-MTCG","vantage":0}
+{"sha256":{"doc":"d180b04fd06d1b3454e41ddc113931dea1216d8090ea26e4c64bc8e6447aa233"},"state":"754b8151e41bd3f21068c7a7b0f0754dfa96abde56f05a3c1bf0eba2cebf4342","t":"2026-12-22T14:29:19Z","target":"N-MTCG","vantage":1}
