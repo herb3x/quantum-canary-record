@@ -60,3 +60,5 @@
 {"sha256":{"feed":"b3bde8ccc6882327d803c2ad5b6ab365b6cdbc04a7323fd3a89ddb0fa2c583b4"},"state":"7d67bd1cff7d1ba87549c4b05c89207998b36fd53a6c0ecb1a39448e0f9f6005","t":"2026-12-22T18:28:19Z","target":"F-CF","vantage":1}
 {"sha256":{"feed":"99ea96ed14f7da1d98d50ec1e150ea31a3df07b81fc7a268687e0ede39bda6f6"},"state":"7d67bd1cff7d1ba87549c4b05c89207998b36fd53a6c0ecb1a39448e0f9f6005","t":"2026-12-22T18:28:19Z","target":"F-CF","vantage":0}
 {"sha256":{"feed":"b3bde8ccc6882327d803c2ad5b6ab365b6cdbc04a7323fd3a89ddb0fa2c583b4"},"state":"7d67bd1cff7d1ba87549c4b05c89207998b36fd53a6c0ecb1a39448e0f9f6005","t":"2026-12-22T18:28:19Z","target":"F-CF","vantage":1}
+{"sha256":{"doc":"d84cba9cc3dac822cc6c907f18b8ce1da06b495053a588f98ae6c7cf0a70669b"},"state":"fbdec3b2dec7cdb0b5a6bd23d10d26146919f122063a7f4531ab92fea6118134","t":"2026-12-22T19:00:15Z","target":"N-ANTH","vantage":0}
+{"sha256":{"doc":"db43dceaf71022ff0e69e91eab48fc9bdfcad9e7195439690f51b00b9fd488ce"},"state":"e6cc55ba5d647da6f9d5a18005ee1788940307dc660cfc74521da50e31be2a1e","t":"2026-12-22T19:00:15Z","target":"N-ANTH","vantage":1}
