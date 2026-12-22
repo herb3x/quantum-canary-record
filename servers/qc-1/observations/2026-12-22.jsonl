@@ -26,3 +26,5 @@
 {"sha256":{"discovery":"a664a5fdc5e713fdc455e0c12f6a8ae4a49e53b4592695c5986945849eb61d22","jwks":"9257b9f9a7b80fa0a2e989364b62cec4516c5a6ce059a584e8cec6b608dda1b9"},"state":"4df24825000a49967d8d4171e9a4e431692793cd7b053d6702472bc10a42075b","t":"2026-12-22T09:13:19Z","target":"K-14","vantage":1}
 {"sha256":{"doc":"d84cba9cc3dac822cc6c907f18b8ce1da06b495053a588f98ae6c7cf0a70669b"},"state":"fbdec3b2dec7cdb0b5a6bd23d10d26146919f122063a7f4531ab92fea6118134","t":"2026-12-22T11:58:02Z","target":"N-ANTH","vantage":0}
 {"sha256":{"doc":"025b7f152c274cea5c8ef7b04e3b43c6e634efad8f9f8b369242c6bba8e9bf52"},"state":"e6cc55ba5d647da6f9d5a18005ee1788940307dc660cfc74521da50e31be2a1e","t":"2026-12-22T11:58:02Z","target":"N-ANTH","vantage":1}
+{"outage":"no fresh answer from security.googleblog.com","t":"2026-12-22T11:59:31Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"21dee05d5bc28d3f7c44db049c1956f0a97334c283c45a7a31ff935cc8abddee"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-22T11:59:31Z","target":"D-CHROME","vantage":1}
