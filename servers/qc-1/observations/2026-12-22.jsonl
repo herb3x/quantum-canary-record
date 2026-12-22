@@ -76,3 +76,5 @@
 {"sha256":{"feed":"8cfd608bd48a1ffd9b05189787fbca7809016ed2771c3581cbc74cdefd90b8e2"},"state":"d58ca2f6a6e823d37ef417830a140df0f844ddb9ff1e04fc801b026e81a2f5ac","t":"2026-12-22T19:25:19Z","target":"F-GOOG","vantage":1}
 {"sha256":{"feed":"473e7297b5c2d37271f5bb8aec73277a3217786c09eb82b2c7f77e8799763f8c"},"state":"c66e8c3c44cea989c4b93c8600c13a6d5660d1ac1ea2db6ad555929a5d56b84d","t":"2026-12-22T19:31:55Z","target":"F-OAI","vantage":0}
 {"sha256":{"feed":"40ff3f240bfcefb61fac90ff0b15ae838ece10bd8b55c8241140d8a24e3b45ed"},"state":"4c05b2aac4e86fa963e3cf3e03a73816486709b226d3cae61ace3debde292271","t":"2026-12-22T19:31:55Z","target":"F-OAI","vantage":1}
+{"sha256":{"feed":"5295c0cdfa781cafbfb0373649fb05a59b558b53986dd5ac4adcc83639feddab"},"state":"4c05b2aac4e86fa963e3cf3e03a73816486709b226d3cae61ace3debde292271","t":"2026-12-22T19:35:01Z","target":"F-OAI","vantage":0}
+{"sha256":{"feed":"40ff3f240bfcefb61fac90ff0b15ae838ece10bd8b55c8241140d8a24e3b45ed"},"state":"4c05b2aac4e86fa963e3cf3e03a73816486709b226d3cae61ace3debde292271","t":"2026-12-22T19:35:01Z","target":"F-OAI","vantage":1}
