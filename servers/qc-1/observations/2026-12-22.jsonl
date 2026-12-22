@@ -30,3 +30,5 @@
 {"sha256":{"doc":"21dee05d5bc28d3f7c44db049c1956f0a97334c283c45a7a31ff935cc8abddee"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-22T11:59:31Z","target":"D-CHROME","vantage":1}
 {"sha256":{"doc":"2a25be8e39987562aa45115a9c9cb815b13c49df3b2abff2a1990596baa90e3b"},"state":"e6cc55ba5d647da6f9d5a18005ee1788940307dc660cfc74521da50e31be2a1e","t":"2026-12-22T12:08:36Z","target":"N-ANTH","vantage":0}
 {"sha256":{"doc":"025b7f152c274cea5c8ef7b04e3b43c6e634efad8f9f8b369242c6bba8e9bf52"},"state":"e6cc55ba5d647da6f9d5a18005ee1788940307dc660cfc74521da50e31be2a1e","t":"2026-12-22T12:08:36Z","target":"N-ANTH","vantage":1}
+{"sha256":{"doc":"f6102c6efc4982aba327e1fcc96084d0de7c6ffeec4e8b2ab2e2b69c3c6dbdc0"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-22T12:59:33Z","target":"D-CHROME","vantage":0}
+{"sha256":{"doc":"21dee05d5bc28d3f7c44db049c1956f0a97334c283c45a7a31ff935cc8abddee"},"state":"f5575aacb309836a9bc8a1c6eeb53ba97fb0d77e7ac4415db7fc8f6dbc9f54d2","t":"2026-12-22T12:59:33Z","target":"D-CHROME","vantage":1}
