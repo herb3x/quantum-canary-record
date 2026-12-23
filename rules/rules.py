@@ -31,13 +31,9 @@ def classify(o):
                 return ("ahead_of_schedule", "A2_action_before_window")
             return ("migration_milestone", "M1_pq_added" if b == "C+PQ" else "M2_classical_removed")
         if (a, b) == ("C", "PQ"):
-            if c and c.get("earliest") and when >= c["earliest"]:
-                return ("migration_milestone", "M2_classical_removed_no_overlap")
-            if not signed:
-                # Harvey, 5 Dec 2026 (HQ 02:45): an outright swap to post-quantum with no overlap at an unsigned source is a
-                # Migration milestone. Never an Emergency for unsigned data (was private: unsigned_emergency_pattern).
-                return ("migration_milestone", "M2_classical_removed_no_overlap")
-            return ("emergency", "E2_classical_removed_no_overlap")
+            # A complete swap to post-quantum keys is a Migration milestone, whatever the source or the date (Harvey: unsigned
+            # sources 5 Dec 2026, signed ones 22 Dec). The top tier is only for what a signed revocation list proves.
+            return ("migration_milestone", "M2_classical_removed_no_overlap")
         return ("grey", "pq_withdrawn_or_changed")
     if k == "revocation":
         if not o.get("signature_valid", False):

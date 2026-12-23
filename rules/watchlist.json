@@ -865,6 +865,9 @@
    "evidence_class": "tls-attested",
    "id": "D-MSFT",
    "kind": "document",
+   "known_dates": {
+    "critical products and services": "end of 2027"
+   },
    "label": "Microsoft's quantum-safe programme timeline",
    "milestones": {
     "D-MSFT-1": "transition of products and services to post-quantum cryptography"

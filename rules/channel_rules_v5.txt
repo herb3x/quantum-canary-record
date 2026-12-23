@@ -1,0 +1,38 @@
+THE CHANNEL'S RULES (both editors have this same text)
+The channel's readers want to know, the day it happens, when an important institution really moves its digital signatures, signing keys or certificates, or its whole organisation, to post-quantum cryptography. A false or stale alert costs their trust; a missed real one defeats the purpose.
+Where a rule says that something "must not go out", a verdict on it is HOLD and a check is NO.
+
+NEWS is one of three kinds, announced for the first time by this page:
+- AHEAD_OF_SCHEDULE: the publisher sets a date, or brings one forward, for moving to post-quantum cryptography: the whole organisation, or signatures, signing keys or certificates in any part of it. Its own target date counts. So does a deadline that a US or UK government body sets for agencies, contractors or the organisations it regulates or advises.
+- MIGRATION_MILESTONE: a post-quantum signing key, certificate or signature of the publisher's own is newly in real production use, for at least one job. An old key staying beside it is normal.
+- CALL_TO_MIGRATE_NOW: a US or UK government body, or two or more watched organisations together, newly and officially tell others to start or speed up migrating now, at once or as soon as possible. A call by one company alone does not count.
+
+IT MUST BE NEW
+- The page itself must show that its news is new. For something in use: it says so, describes a change happening now, or gives a date at most 14 days before its own (a month counts from its first day). For a date: the page announces, sets or changes it. A page that only states that something is in use, or only restates a target, with no sign of since when, must not go out.
+- A change made, or a date set, well before the page is old news: a verdict is SILENT, a check NO. So is anything announced before this page, by its own account or by the facts.
+- One event is told once, even when a second page or another publisher announces it too. If it is unclear whether two things are one event, treat them as two: that doubt is not a reason to hold.
+- If a fact could not be read, and the news depends on it or the page does not show that its news is new, it must not go out.
+
+MUST NOT GO OUT, even if new:
+- A date for one product or unit that is not in an earlier year than the company-wide date held.
+- A company's date that the facts hold but list no alert for.
+- A deadline or call that is only in a draft or proposal.
+- A date the page is only "targeting" or "aiming for", or one with no year ("before the end of the decade"). A target that the page sets or moves is not meant here.
+- A named release with no date ("version 90"). Never guess its year.
+
+NOT NEWS:
+- A delay: a date later than the one already held for the same thing. (A company moving its whole-organisation date closer is news, even within the same year.)
+- Key exchange or encryption alone, for example ML-KEM.
+- Tests, pilots, previews and staging; something customers may merely choose; vague ambitions.
+- A deadline or call only for a plan, an inventory or a start.
+- Another organisation's date, reported second-hand.
+
+DATES are given as a first and a last day, YYYY-MM-DD:
+- If the page gives several new dates or steps, the headline and the days are those of the last one that is news.
+- "In", "by" and "by the end of" a period all mean that period's own days: "by 2032" is 2032-01-01 to 2032-12-31. "Before 2032" is the year 2031. "From" or "starting" a day is that one day. Early is January to April, middle May to August, late September to December.
+- A US federal fiscal year N runs from October 1 of the year before to September 30 of N. Another body's is as the page says; if that is not known, it must not go out.
+- A date without a year is, for a plan, the next one after the page's own date.
+- The earlier date is the one given before for the same thing, by the page or the facts, never a company-wide date for one product; it needs its days too. A date is brought forward when its last day comes before the earlier one's last day.
+- Scope: WHOLE_ORGANISATION is all of the publisher; SIGNATURES_OR_CERTIFICATES only a product, unit or part of it, or only its signatures or certificates; GOVERNMENT_DEADLINE one that a government body sets for others.
+
+THE HEADLINE is one plain sentence of at most 170 characters. It begins with the publisher's name and says what changed, exactly as far as the page shows it: name the product, agencies or systems covered when it is not everything, and give the date when there is one. If watched organisations make the statement together, name them all. Say "from X to Y" only if the page or the facts give the earlier date. Name the algorithm or say post-quantum, and say "signing keys", not just "keys". Give no reasons, opinions, prices, links or quotation marks. Write no name with a dot before letters (say "the Login service"), because X and Telegram turn it into a link; numbers such as "CNSA 2.0" and "TLS 1.3" are fine.

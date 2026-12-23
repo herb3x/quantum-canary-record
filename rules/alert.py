@@ -2,6 +2,7 @@
 import json, hashlib, base64, os, re
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
+KEY_LABEL = "KEY REVOKED"      # what subscribers see on a compromised authority (Harvey, 22 Dec 2026; EMERGENCY before)
 HEADER = {"emergency": "EMERGENCY", "ahead_of_schedule": "AHEAD OF SCHEDULE", "migration_milestone": "MIGRATION MILESTONE",
           "algorithm_change": "ALGORITHM CHANGE", "new_post": "NEW POST", "correction": "CORRECTION", "follow_up": "FOLLOW-UP"}
 
@@ -188,6 +189,13 @@ def _body(a):
         return ("CORRECTION: alert %s about %s was wrong" % (a["corrects"], org), "%s said %s. That was wrong: %s" % (a["corrects"], f["said"], f["why"]))
     raise KeyError(code)
 
+MESSAGE_MAX = 4096                                              # Telegram's limit for one message, in UTF-16 units
+
+def clip(text, room=MESSAGE_MAX):
+    """The text cut to fit one Telegram message; a longer one would be refused whole, and the owner would hear nothing."""
+    units = text.encode("utf-16-le", "replace")
+    return text if len(units) <= 2 * room else units[:2 * (room - 3)].decode("utf-16-le", "ignore") + "..."
+
 class Msg(str):
     """A message text whose last word, "Source", is a link (Telegram draws it as a link; the text itself stays plain)."""
     link = None
@@ -206,8 +214,9 @@ def first_line(a):
     tag = lambda names: _list([_old(n) for n in names])
     if code == "E1_compromise_coded_revocation":
         m = _CN.search(f["ca_name"]); ca = m.group(1).strip() if m else f["ca_name"]
-        return _first10("EMERGENCY: %s says the secret key of its certificate authority %s may have been exposed" % (org, ca),
-                      "EMERGENCY: %s says the secret key of one of its certificate authorities may have been exposed" % org)
+        label = f.get("label") or "EMERGENCY"                # an entry made before 22 Dec 2026 went out under the old word
+        return _first10("%s: %s says the secret key of its certificate authority %s may have been exposed" % (label, org, ca),
+                      "%s: %s says the secret key of one of its certificate authorities may have been exposed" % (label, org))
     if code == "E2_classical_removed_no_overlap":
         subj, has, noun = _subject(w, f)
         return _first10("EMERGENCY: %s %s are now post-quantum only; %s removed with no overlap" % (_pos(org), _pl(noun), tag(f["removed_groups"])),

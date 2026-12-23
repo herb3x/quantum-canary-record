@@ -8,10 +8,11 @@ PARSERS["feed"] = parse_feed
 PARSERS.update(NEW_PARSERS)
 from .rules import classify, PUBLIC, PRIORITY
 from .dates import normalise
-from .alert import Feed, digest, canonical, sentence, render
-from . import words
+from .alert import Feed, MESSAGE_MAX, clip, digest, canonical, sentence, render
+from . import alert, words
 from . import onepost
 from . import quiet
+from . import free
 
 # Confirmation settings (rule table v1.2). Overridable in the configuration under "confirm".
 DEFAULT_CONFIRM = {"vantages": 3, "signed_quorum": 1, "unsigned_quorum": 2}
@@ -35,7 +36,7 @@ def _would_say(t, code, detail):
 # Round 4: only the answer fields the judges are asked for go into the public record, each as text of bounded length; any
 # other key a reply carries (a page can induce them) is left out.
 ANSWER_KEYS = ("alert", "sentence", "scope", "scope_words", "old_date", "new_date", "signatures_named", "signature_words", "signers",
-               "timing", "actor", "status", "covered")
+               "timing", "actor", "status", "covered", "date_first", "date_last", "old_first", "old_last", "brings_forward")
 
 def public_answer(a):
     a = a if isinstance(a, dict) else {}
@@ -303,10 +304,14 @@ class Engine:
         dedupe = digest({"target": t["id"], "code": code, "what": what, "detail": detail})
         if code == "M6_pq_programme_issuer_trusted":        # Chrome's two copies of one signer list: one alert per issuer and realm
             dedupe = digest({"code": code, "issuer": detail.get("base_id"), "realm": (detail.get("after") or {}).get("realm")})
+        c = t.get("commitment")
+        if code == "M2_classical_removed_no_overlap" and t["evidence_class"] == "target-signed" and not (c and c.get("earliest") and o.get("date", "") >= c["earliest"]):
+            # A complete swap was an Emergency before 22 Dec 2026 (rule E2). Its identity stays what that version gives it, so
+            # that two versions running side by side during an install never post one swap twice.
+            dedupe = digest({"target": t["id"], "code": "E2_classical_removed_no_overlap", "what": what, "detail": detail})
         if self.feed.has(dedupe):
             return None
         d = dict(detail, organisation=t["organisation"], target_label=t["label"], role=t.get("role"))
-        c = t.get("commitment")
         if o["kind"] in ("timetable", "feed_post"):
             schedule = None
         elif code == "A2_action_before_window":
@@ -316,6 +321,8 @@ class Engine:
         else:
             schedule = "no published schedule covers this change"
         facts = dict(detail, words=words.for_target(t))
+        if code == "E1_compromise_coded_revocation":
+            facts["label"] = alert.KEY_LABEL                  # an alert keeps the words it went out with
         if code == "A2_action_before_window":
             facts["schedule"] = "ahead"
         elif schedule and schedule.startswith("matches"):
@@ -331,11 +338,23 @@ class Engine:
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe}
         if code != "N1_post_matches_watch_list":           # retired (step 10f); kept only so an old entry still renders as posted
             body["layout"] = "10f"
-        if self._held(body, now, t["id"]):
+        if self._held(body, now, t["id"], reason=self._part_date(t, o)):
             return None
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a
+
+    @staticmethod
+    def _part_date(t, o):
+        """Why a plan page's new date waits for the owner, or None. A known date that is not one of the page's own milestones was
+        announced for a part of the organisation only (Microsoft: critical products, end of 2027). When the page moves its own
+        date into that year, code cannot tell whether the whole organisation moved (Harvey, 22 Dec 2026: held for him)."""
+        new = o.get("new") if o.get("kind") == "timetable" else None
+        for part, raw in sorted((t.get("known_dates") or {}).items()):
+            if new and part not in t["milestones"] and new["latest"][:4] == normalise(raw)[1][:4]:
+                return ("%s's plan page now gives a date in %s, the year it already announced for its %s only (%s). Read the page: "
+                        "has the date for the whole organisation moved?" % (t["organisation"], new["latest"][:4], part, raw))
+        return None
 
     def _reference(self, org):
         """NEW POST reference line: the value last read from the organisation's tracked plan page, or None
@@ -367,10 +386,12 @@ class Engine:
         twin = [x.get("id") for x in self.feed.entries if x.get("dedupe") == dedupe or (e.get("page_key") and x.get("rule") == "J_text_judge"
                 and (x.get("facts") or {}).get("page_key") == e.get("page_key"))]
         if twin:
-            gone = quiet.withdrawn_ids(self.feed.entries)
+            unsent = onepost.unsent_ids(self.feed.entries)
+            gone = quiet.withdrawn_ids(self.feed.entries) - unsent
             self._private(
                 "NOT POSTED: this page, with this text, is already in the record as %s%s. Nothing went to the channel or X.\n%s\nSource: %s"
-                % (", ".join(twin), " (withdrawn; a page is never posted twice)" if set(twin) & gone else "", e["line"], e.get("url")))
+                % (", ".join(twin), " (withdrawn; a page is never posted twice)" if set(twin) & gone else
+                   " (it did not reach the channel, and is never sent later)" if set(twin) & unsent else "", e["line"], e.get("url")))
             return None
         same_line = [x.get("id") for x in self.feed.entries if x.get("rule") == "J_text_judge" and (x.get("facts") or {}).get("line") == e["line"]]
         if same_line:
@@ -383,7 +404,10 @@ class Engine:
                 "facts": {"words": {"org": e["publisher"]}, "line": e["line"], "label": e["label"], "headline": e["headline"], "page_key": e.get("page_key"),
                           "page_title": e.get("title"), "page_url": e.get("url"),
                           "judge": {"models": e["models"], "instructions": e["prompt"], "score_table": e["score_table"], "score": e.get("score"),
-                                    "A": public_answer(e["a"]), "B": public_answer(e["b"]), "both": e["a_type"]}},
+                                    "A": public_answer(e["a"]), "B": public_answer(e["b"]), "both": e.get("news") or e["a_type"],
+                                    **({"kept": public_answer(e["kept"])} if e.get("kept") else {}),
+                                    **{k: e[x] for k, x in (("writer", "writer"), ("checks", "checked"), ("check_instructions", "check_prompt"),
+                                                            ("rules", "rules")) if e.get(x)}}},
                 "evidence": [{"sha256": {"page_text": h}}], "evidence_class": "text-judged", "source_url": e.get("url"),
                 "rule_version": self.cfg["rule_version"], "rule_digest": self.rule_digest,
                 "confirmed_utc": now, "published_utc": now, "corrects": None, "dedupe": dedupe, "layout": "10f"}
@@ -392,7 +416,7 @@ class Engine:
         if e.get("held") is not False or e.get("hold"):
             self._held(body, now, e.get("target"), reason=e.get("hold") or "held by a rule (no reason given)", detail=e.get("detail"))
             return None
-        if self._held(body, now, e.get("target")):
+        if self._held(body, now, e.get("target"), detail=e.get("detail")):
             return None
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
@@ -429,9 +453,9 @@ class Engine:
         orig = next((x for x in self.feed.entries if x.get("id") == label), None)
         if not seen_before:
             was = render(orig, self.cfg["feed_url"], self.cfg["evidence_base"]) if orig else label
-            getattr(self.sink, "private", self.sink.operational)("HELD, NOT POSTED: the same event as %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s\n\n"
-                              "Already posted as %s:\n%s\n\nTo post the held alert after all: bash ~/Downloads/qc-judge-public.sh post-held %s"
-                              % (label, text, ("\n" + item["link"]) if item["link"] else "", label, was, hid))
+            getattr(self.sink, "private", self.sink.operational)(self._with_detail(
+                              "HELD, NOT POSTED: the same event as %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s\n\n"
+                              "Already posted as %s:\n%s" % (label, text, ("\n" + item["link"]) if item["link"] else "", label, was), detail, hid))
             if orig and onepost.joint(onepost.fields_from_entry(orig), f):
                 self._also_by(orig, body, f, hid, now)     # bar line G: one statement from two organisations
         return True
@@ -452,16 +476,23 @@ class Engine:
                 fh.write(canonical(item).decode() + "\n")
         self._log("grey.jsonl", {"t": now, "target": target, "code": "held_by_rule", "held_id": hid, "reason": reason, "event": body.get("event")})
         if not seen_before:
-            getattr(self.sink, "private", self.sink.operational)("HELD, NOT POSTED: %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s\n\n%s\n\n"
-                              "To post the held alert after all: bash ~/Downloads/qc-judge-public.sh post-held %s"
-                              % (reason, text, ("\n" + item["link"]) if item["link"] else "", detail or "", hid))
+            getattr(self.sink, "private", self.sink.operational)(self._with_detail(
+                              "HELD, NOT POSTED: %s. Nothing went to the channel or X.\n\nThe held alert:\n%s%s"
+                              % (clip(reason, 2500), text, ("\n" + item["link"]) if item["link"] else ""), detail, hid))
         return True
+
+    @staticmethod
+    def _with_detail(head, detail, hid):
+        """A HELD message that fits in one Telegram message: what each judge said gives way, never the command at the end."""
+        tail = "\n\nTo post the held alert after all: bash ~/Downloads/qc-judge-public.sh post-held %s" % hid
+        head = clip(head, 3600)
+        return clip(head + ("\n\n" + detail if detail else ""), MESSAGE_MAX - len(tail)) + tail
 
     def _private(self, text):
         """A private message to the owner (the sink's private channel, else its operational one, if it has either)."""
         f = getattr(self.sink, "private", None) or getattr(self.sink, "operational", None)
         if f:
-            f(text)
+            f(clip(text))
 
     def hold_page(self, e, now):
         """F-37: a page held with no alert that could be posted (no headline: a judge failure, a page longer than the read
@@ -520,43 +551,59 @@ class Engine:
                 "corrects": None, "dedupe": dedupe, "facts": dict(facts, words={"org": organisation or orig.get("organisation")})}
         return self.feed.append(body, now[:4])
 
+    def _refusals(self):
+        try:
+            return json.load(open(os.path.join(self.dir, "held_refused.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def _refuse_once(self, item, now, why):
+        """Tell the owner why a held alert was not posted at his first asking. The next request made after this one posts it."""
+        p = os.path.join(self.dir, "held_refused.json")
+        with open(p + ".tmp", "w", encoding="utf-8") as fh:
+            json.dump(dict(self._refusals(), **{item["held_id"]: now}), fh, sort_keys=True)
+        os.replace(p + ".tmp", p)
+        self._private("NOT POSTED: held alert %s %s Nothing went to the channel or X.\n\nIf you still want it posted, ask once more: it will "
+                      "then be posted. bash ~/Downloads/qc-judge-public.sh post-held %s" % (item["held_id"], why, item["held_id"]))
+
     def publish_held(self, item, now):
         """Harvey's command: post a held alert after all. Into the record and the channel as it would have gone; the
-        same alert never twice."""
+        same alert never twice. What he may not know (a repeat, a newer post) is refused once, with the reason; asked again, it
+        posts (12 Dec 2026: "he can post it with a typed yes"). item["asked"]: when the request was made (default: now); one
+        made before the refusal, such as the same request found again after a restart, is never the second asking."""
         if os.path.exists(self.sink.kill) or not isinstance(item.get("body"), dict):
             return None                                        # a page held with no alert (F-37): nothing to post
         body = dict(item["body"], confirmed_utc=now, published_utc=now, posted_after_hold=item["held_id"])
         if self.feed.has(body["dedupe"]):
             return None
+        facts = body.get("facts") or {}
+        bad = free.headline_faults(facts.get("headline") or (facts.get("line") or "").partition(": ")[2]) if body.get("rule") == "J_text_judge" else []
+        if bad:                                                # whenever it was held: an unfit line never leaves, not even by hand
+            self._private("NOT POSTED: held alert %s cannot be sent: %s. Nothing went to the channel or X.\n%s"
+                          % (item["held_id"], "; ".join(bad), body.get("source_url") or ""))
+            return None
         f = onepost.fields_from_entry(body)
-        if f and f.get("path") != "other":                     # F-23: never a repeat the owner was not told of when he typed yes
+        told = (item.get("asked") or now) > self._refusals().get(item.get("held_id"), "9999")
+        if f and f.get("path") != "other" and not told:        # F-23: never a repeat the owner was not told of when he typed yes
             dec, label = onepost.decide(dict(f, seen=now), onepost.memory(self.feed.entries, self.cfg))
             if dec == "hold" and label != item.get("repeats"):
-                self._private(
-                    "NOT POSTED: held alert %s is the same event as %s, already posted, which its HELD message did not say. "
-                    "Nothing went to the channel or X." % (item["held_id"], label))
-                return None
+                return self._refuse_once(item, now, "is the same event as %s, already posted, which its HELD message did not say." % label)
             # Round 21 (9b): a NEWER post of the same event since this was held (onepost.decide stops at the first match, so
             # the newer one is checked on its own): refused, with the reason.
             newer = [(e["id"], g) for e in self.feed.entries if (e.get("published_utc") or "") > (item.get("t") or "")
                      for g in [onepost.fields_from_entry(e)] if g and g.get("path") != "other"]
-            gone = {e.get("corrects") for e in self.feed.entries if e.get("type") == "correction"}
+            gone = quiet.withdrawn_ids(self.feed.entries)
             newer = [(i, g) for i, g in newer if i not in gone]
             dec2, label2 = onepost.decide(dict(f, seen=now), newer) if newer else ("post", None)
             if dec2 == "hold":
-                self._private(
-                    "NOT POSTED: held alert %s is the same event as %s, posted after it was held. Nothing went to the channel or X."
-                    % (item["held_id"], label2))
-                return None
+                return self._refuse_once(item, now, "is the same event as %s, posted after it was held." % label2)
             # Round 23 (I): ANY post for the same publisher and alert type since the hold (not only one onepost calls the same
             # event, nor only the one the HELD message named): refused, naming that post. The owner can look and decide.
             kin = [i for i, g in newer if g.get("path") == f.get("path") == "judge" and g.get("type") == f.get("type")
                    and onepost.family(g.get("organisation") or "") == onepost.family(f.get("organisation") or "")]
             if kin:
-                self._private(
-                    "NOT POSTED: held alert %s: %s posted %s for the same publisher and alert type after it was held. Nothing "
-                    "went to the channel or X. Look at both before asking again." % (item["held_id"], f.get("organisation"), kin[0]))
-                return None
+                return self._refuse_once(item, now, "was held, and %s was posted for the same publisher and alert type after it was held (%s). Look at both."
+                                         % (kin[0], f.get("organisation")))
         a = self.feed.append(body, now[:4])
         self.sink.send(a, render(a, self.cfg["feed_url"], self.cfg["evidence_base"]))
         return a

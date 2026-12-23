@@ -21,7 +21,7 @@ message to the owner with the page address, both answers and the reason; post-he
 a private message where a rule says so)."""
 import re, json, calendar, datetime
 from . import fill
-from .onepost import date_range, family, event, same_event, named_in
+from .onepost import date_range, days, family, event, given, same_event, named_in
 
 CUT = 60000                                    # the judges read at most this many characters of a page (judge.CUT)
 
@@ -1527,6 +1527,9 @@ def headline(page, ra, rb):
             return "R7 (D2): neither a key, a signature nor a certificate is named in both quoted sentences"
         na, nb = milestone_noun(a["sentence"], both), milestone_noun(b["sentence"], both)   # round 18 (B2)
         noun = na if na == nb else None
+        asked, chosen = asked_noun(a, b)                          # round 24: the judges name it; the code only checks it
+        if asked:
+            noun = chosen
         if noun is None:                                                                 # no noun: the algorithm only
             if both:                                                                     # round 22 (2): reads without a noun
                 return "MIGRATION MILESTONE", ("%s reports %s, a post-quantum algorithm, now in use" % (org, both[0]) if len(both) == 1 else
@@ -1568,8 +1571,15 @@ def headline(page, ra, rb):
     scope = a.get("scope") if a.get("scope") == b.get("scope") else "SIGNATURES_OR_CERTIFICATES"
     # Round 18 (B1): the copied phrase whole; else, for a whole-organisation date or a government deadline whose two
     # sentences both speak of a general move, the general wording; else HELD (no template noun on a deadline).
-    if sw and (refers_narrower(sw, a, org) or refers_narrower(sw, b, org)):
-        return CANNOT_NAME                                         # round 22 (1): "every certificate it issues" of a service
+    if sw and any(refers_narrower(sw, x, org) and (_PART_REF.search(sw) or not speaks_for_itself(sw, x, a, b, page)) for x in (a, b)):
+        # Round 24: words that name nothing narrower than the organisation give the fixed general wording, only when both
+        # judges answer WHOLE for a whole-organisation date; a narrowed sentence is held below (whole_clear). ("Google's introducing a 2029
+        # timeline ... with post-quantum cryptography migration").
+        if not (part_of(a) == part_of(b) == "WHOLE" and a.get("scope") == b.get("scope") == "WHOLE_ORGANISATION"
+                and all(general_phrase(x.get("scope_words"), page) and not _REFER.search(x.get("scope_words") or "")
+                        and not _OTHER_MOVES.search(x["sentence"]) for x in (a, b))):
+            return CANNOT_NAME                                     # round 22 (1): "every certificate it issues" of a service
+        sw = ""
     w = copied_wording(sw, sig, named, a, b) if sw else None
     if w is None:
         general = general_move(a["sentence"], page) and general_move(b["sentence"], page)
@@ -1587,6 +1597,9 @@ def headline(page, ra, rb):
             return CANNOT_NAME
         else:
             w = PART_SCOPE_WITHOUT_WORDS
+    part = part_of(a)
+    if part and part != "WHOLE" and norm(part) not in norm(w):    # round 24: "Google plans for Android to move ..."
+        return PART_NOT_SHOWN % part[:60]
     # Round 20: both judges copied signature words (and say signatures are named) but the headline does not show them:
     # printing the move without them would broaden it. HELD, unless the words are already inside the printed phrase.
     sa, sb = (a.get("signature_words") or "").strip(), (b.get("signature_words") or "").strip()
@@ -1617,6 +1630,83 @@ def headline(page, ra, rb):
             return "AHEAD OF SCHEDULE", "%s brings its date forward to %s for %s" % (org, new, w)
         return "AHEAD OF SCHEDULE", "%s gives %s for %s; this channel had %s" % (org, new, w, tr["raw"])
     return "NEW DEADLINE", "%s gives %s for %s" % (org, new, w)
+
+# Round 25 (21 Dec 2026): when no headline can be built safely from copied fragments, the publisher's own sentence is
+# printed whole, in quotation marks. It names its own subject and scope, so it stays true if a judge misread either.
+QUOTE_FALLBACK = True
+QUOTE_MAX = 200                                                    # with the label, name and link inside X's 280
+_QUOTE_OPEN = re.compile(r"(?:it|its|they|their|this|these|that|those|he|she|both|such|as\s+(?:a\s+)?(?:result|part)|the\s+(?:same|latter|former))\b", re.I)
+_QUOTE_UNSAFE = re.compile(r"https?:|www\.|\w\.(?:com|org|net|io|gov|xyz|app|dev)\b|[@#$\u20ac\u00a3<>{}\[\]\"\u201c\u201d|\\]|\b(?:prices?|priced|invest\w*|wallets?|seed\s+phrases?|"
+                           r"click|visit|download|because|due\s+to|in\s+response\s+to|owing\s+to|test|testing|draft|proposed|proposal|could|might|may|would|"
+                           r"hope|hopes|not|never|no\s+longer|until|only|some|most|select|selected|early\s+access|"
+                           r"options?|optional|optionally|opt|offers?|offered|available|availability|supports?|supported|"          # a choice is not a move
+                           r"review|reviews|inventor(?:y|ies)|assessments?|plans?\s+(?:for|to)\s+(?:be|plan)|roadmaps?|strateg(?:y|ies)|readiness|reports?)\b", re.I)
+# "by the end of 2027, not 2028": the old date, contrasted; the only "not" a quotation may carry
+_NOT_DATE = re.compile(r",?\s+not\s+(?:in\s+|by\s+)?(?:(?:the\s+)?end\s+of\s+)?(?:[A-Z][a-z]+\s+)?20\d\d\b")
+
+def _other_body(s, page):
+    """The sentence names a watched organisation that is not the publisher: its date may be someone else's."""
+    from .judge import SIGNER_NAMES, name_on
+    own = {family(page.get("publisher")), family(_org(page))}
+    return any(fam not in own and name_on(n, norm(s)) for n, fam in SIGNER_NAMES.items())
+
+def quoted(page, ra, rb):
+    """The sentence to print in quotation marks, or None. Both judges quoted the same whole sentence; it is on the page as
+    printed; it gives the agreed date and says post-quantum (or names such an algorithm); nothing in it points outside
+    itself ("this service"), limits it, gives a reason, a price or a link; and every part a judge named is in it."""
+    a, b = ra["answer"], rb["answer"]
+    if not QUOTE_FALLBACK or ra["type"] != "AHEAD_OF_SCHEDULE" or rb["type"] != "AHEAD_OF_SCHEDULE":
+        return None
+    trim = lambda v: re.sub(r"(?:[\s;,]|;\s*(?:and|or))+$", "", _LINE_MARK.sub("", re.sub(r"[ \t]+", " ", (v or "").strip()), count=1).strip())
+    s, t = trim(a.get("sentence")), trim(b.get("sentence"))
+    if not s or norm(s).rstrip(".") != norm(t).rstrip(".") or "\n" in s or len(s) > QUOTE_MAX:
+        return None
+    body = re.sub(r"\s+", " ", page.get("text") or "")
+    ends = [(m.start(), m.end()) for m in re.finditer(re.escape(s), body)]
+    # whole: nothing of the page's sentence is left out before or after the copy
+    if not ends or not all((i == 0 or re.search(r"(?:[.!?:;]|\)|[\u2022*\u2013-])\s*$", body[:i]) or _at_line_start(s, page)) and
+                           (s[-1] in ".!?" or re.match(r"\s*(?:[.;!?]|$)", body[j:])) for i, j in ends):
+        return None
+    if s[0].islower() and page.get("gov") != "yes":                # a fragment ("all products moved ..."); an order's list item may be
+        return None
+    new = agreed_date(a, b)
+    if not new or not fill.plain_date(new) or not date_on(new, s):
+        return None
+    if not (PQ_STRONG.search(hy(s)) or algs(s)):
+        return None
+    if _QUOTE_OPEN.match(s) or _PART_REF.search(s) or _QUOTE_UNSAFE.search(_NOT_DATE.sub("", s)) \
+            or EXCEPTION.search(s) or classical_clause(s) or _other_body(s, page):
+        return None
+    for x in (a, b):
+        p = part_of(x)
+        if not p or (p != "WHOLE" and norm(p) not in norm(s)):
+            return None
+    return s
+
+def _at_line_start(s, page):
+    """The copy starts a line of the page (a paragraph, or a list item after its marker)."""
+    return any(norm(_LINE_MARK.sub("", l.strip(), count=1)).startswith(norm(s)) or norm(l.strip()).startswith(norm(s))
+               for l in (page.get("text") or "").split("\n"))
+
+def quoted_headline(page, ra, rb):
+    """(label, headline) with the publisher's own sentence, or None. The label by the same rules as headline()."""
+    s = quoted(page, ra, rb)
+    if not s:
+        return None
+    a, b = ra["answer"], rb["answer"]
+    label = "NEW DEADLINE"
+    if ra["old_ok"] and rb["old_ok"] and same_date(a["old_date"], b["old_date"])[0]:
+        if not (ra.get("old_held") and rb.get("old_held")):
+            return None
+        label = "AHEAD OF SCHEDULE"
+    elif EARLIER_WORDS.search(s) and not (ra.get("product") or rb.get("product") or a.get("scope") != b.get("scope")) and (
+            (ra.get("tracked") and rb.get("tracked")) or (page.get("gov") == "yes" and ra.get("gov_later") and rb.get("gov_later"))):
+        label = "AHEAD OF SCHEDULE"
+    return label, "%s: \u201c%s\u201d" % (page.get("publisher"), s)
+
+def quotable(h):
+    """The headline reasons a quotation answers: the fragments could not say whose date it is or what it covers."""
+    return isinstance(h, str) and (h in (CANNOT_NAME, SIG_ONLY_REASON) or h.startswith((PART_NOT_SHOWN.split("%s")[0], "R7 (F-19)")))
 
 def same_address_event(prior, cand):
     """R1: is an answer from a later version of an address the event already decided from it? onepost's comparison, or,
@@ -1691,6 +1781,64 @@ def read_answers(a, t):
         ok = CHOICES[f][t] if f == "status" else CHOICES[f]
         out[f] = v if v in ok else "UNSURE"
     return out
+
+# Round 24 (21 Dec 2026, instructions 4.4): what a one-line headline cannot say for itself is asked, not guessed.
+PART_REASON = "R7 (round 24): the judges do not both say whose date this is"
+PART_NOT_SHOWN = "R7 (round 24): the date belongs to a part (%s) that the headline does not name"
+CONDITIONS_REASON = "R7 (round 24): the headline cannot show the conditions on this date or change"
+
+def part_of(a):
+    """The `part` answer: "WHOLE", a name copied from the page, or None (UNSURE, missing or empty)."""
+    v = re.sub(r"\s+", " ", str(a.get("part") or "")).strip()
+    return None if not v or v.upper() == "UNSURE" else "WHOLE" if v.upper() == "WHOLE" else v
+
+def limits(page, ra, rb):
+    """Round 24: the reasons the judges' part and conditions answers hold this alert. Both must say NONE for conditions, and
+    both must say whose date it is; one part named by both must stand on the page and not contradict a whole-organisation
+    scope. A missing answer holds. (Whether the headline names the part is checked where the headline is made.)"""
+    a, b, t, out = ra["answer"], rb["answer"], ra["type"], []
+    if t in ("AHEAD_OF_SCHEDULE", "MIGRATION_MILESTONE"):
+        ca, cb = [re.sub(r"[\s-]+", "_", str(x.get("conditions") or "").strip()).upper() for x in (a, b)]
+        if not ca == cb == "NONE":
+            out.append("%s (A %s, B %s)" % (CONDITIONS_REASON, ca or "no answer", cb or "no answer"))
+    if t == "AHEAD_OF_SCHEDULE":
+        pa, pb = part_of(a), part_of(b)
+        if not pa or not pb or norm(pa) != norm(pb):
+            out.append("%s (A %s, B %s)" % (PART_REASON, pa or "UNSURE", pb or "UNSURE"))
+        elif pa != "WHOLE" and (norm(pa) not in norm(page.get("text") or "") or "WHOLE_ORGANISATION" in (a.get("scope"), b.get("scope"))):
+            out.append("%s (%s: not on the page, or the scope says the whole organisation)" % (PART_REASON, pa[:60]))
+    return out
+
+NOUN_CHOICES = {"KEYS": "signing keys", "CERTIFICATES": "certificates", "SIGNATURES": "signatures"}
+
+def asked_noun(a, b):
+    """Round 24: (True, noun or None) when both judges answered `noun`: the noun both chose, if both quoted sentences carry
+    a word of that kind; otherwise no noun (the neutral wording, true either way). (False, None) when it was not asked."""
+    x, y = [str(z.get("noun") or "").strip().upper() for z in (a, b)]
+    if not x and not y:
+        return False, None
+    word = {"KEYS": r"\bkeys?\b", "CERTIFICATES": r"\bcertificates?\b", "SIGNATURES": r"\bsign(?:s|ed|ing|ature|atures)?\b"}.get(x)
+    if x != y or not word or not all(re.search(word, z.get("sentence") or "", re.I) for z in (a, b)):
+        return True, None
+    return True, NOUN_CHOICES[x]
+
+_WE = re.compile(r"(?<![\w-])we(?![\w-])", re.I)
+_OTHER_MOVES = re.compile(r"\bfor\s+(?:[\w.'-]+\s+){1,5}?to\s+[a-z]", re.I)
+
+def speaks_for_itself(sw, y, a, b, page):
+    """Round 24: the quoted sentence is not in the plainest shape, but whose date it is is clear twice over: both judges
+    answer WHOLE, and the sentence is either the publisher speaking ("we" before the copied words, no other subject given
+    the move, no "it" or "they" in the copy) or one marked item of a government's own deadline list."""
+    if not part_of(a) == part_of(b) == "WHOLE" or _REFER.search(sw):
+        return False
+    s = y.get("sentence") or ""
+    if page.get("gov") == "yes" and a.get("scope") == b.get("scope") == "GOVERNMENT_DEADLINE":
+        # the marker may be left out of the copy: then every line of the page with these words is one marked item starting with them
+        lines = [l for l in (page.get("text") or "").split("\n") if norm(s) and norm(s) in norm(l)]
+        return "\n" not in s.strip() and (bool(_LINE_MARK.match(s)) or bool(lines) and all(
+            _LINE_MARK.match(l) and norm(_LINE_MARK.sub("", l, count=1)).startswith(norm(s)) for l in lines))
+    i = norm(s).find(norm(sw))
+    return i > 0 and bool(_WE.search(norm(s)[:i])) and not _OTHER_MOVES.search(norm(s))
 
 def reading(page, ra, rb, ctx):
     """JUDGE-V4-DESIGN, "How code turns the answers into an outcome", for two answers of the same type on the same thing.
@@ -1867,11 +2015,13 @@ def private_seen(page, d, day):
     cs = [c for c in (d.get("checks") or {}).values() if c and c.get("answer")]
     if d.get("outcome") != "post" or not cs:
         return []
-    return [seen_entry(_org(page), cs[0]["answer"], cs[-1]["answer"], page.get("url"), day, d.get("type"))]
+    return [seen_entry(_org(page), cs[0]["answer"], cs[-1]["answer"], page.get("url"), day, d.get("type"), d.get("answer"))]
 
-def seen_entry(org, a, b, url, day, t=None):
-    """Round 18/19 (C): one "seen privately" entry from both judges' answers."""
+def seen_entry(org, a, b, url, day, t=None, kept=None):
+    """Round 18/19 (C): one "seen privately" entry from both judges' answers. kept: what went with the headline, for its days."""
+    k = kept or a
     return {"org": family(org), "type": t or a.get("alert"), "new_date": agreed_date(a, b) or a.get("new_date") or "",
+            "date_first": k.get("date_first") or "", "date_last": k.get("date_last") or "",
             "scope": a.get("scope") or "", "algs": sorted(set(algs(a.get("sentence") or "")) & set(algs(b.get("sentence") or ""))),
             "url": url, "day": day, "signers": sorted(set(_signer_families(a)) | set(_signer_families(b)))}
 
@@ -1889,14 +2039,14 @@ def _signer_families(a):
 
 def seen_privately(ctx, page, d):
     """Round 18 (C): the privately-seen entry a would-post repeats, matched the way a held date would be: the same
-    publisher and type, and the same year (a date), the same algorithms (a milestone) or any call. Never used for "this
+    publisher and type, and dates that touch, the same algorithms (a milestone) or any call. Never used for "this
     channel had", for ahead-of-schedule comparisons, or in anything printed."""
     cs = [c for c in (d.get("checks") or {}).values() if c and c.get("answer")]
     if not cs:
         return None
     a, b = cs[0]["answer"], cs[-1]["answer"]
     t = d.get("type") or a.get("alert")
-    ys = years(agreed_date(a, b) or a.get("new_date") or "")
+    own = [r for r in (days(x, rng) for x in (a, b)) if r]
     al = set(algs(a.get("sentence") or "")) & set(algs(b.get("sentence") or ""))
     me = family(_org(page))
     mine = {me} | (set(_signer_families(a)) | set(_signer_families(b)) if t == "CALL_TO_MIGRATE_NOW" else set())
@@ -1910,9 +2060,11 @@ def seen_privately(ctx, page, d):
         seen = _day(x.get("day") or "")
         if today and seen and (today - seen).days > SEEN_PRIVATE_DAYS:
             continue                                           # round 23 (H): only for SEEN_PRIVATE_DAYS
-        xs = years(x.get("new_date") or "")
-        if (xs or ys) and not (xs & ys):
-            continue                                           # round 23 (H): the same year, or no year on either side
+        was = days(x, rng)
+        # round 23 (H): dates that touch, or no date on either side. A deadline that ends before the one seen does is new, whatever
+        # first day either was given (22 Dec 2026)
+        if (was or own) and not (was and any(r[0] <= was[1] and (was[1] if t == "AHEAD_OF_SCHEDULE" else was[0]) <= r[1] for r in own)):
+            continue
         # round 23 (F): a milestone matches the same algorithms, or when either side names none
         if t == "MIGRATION_MILESTONE" and x.get("algs") and al and set(x.get("algs") or []) != al:
             continue
@@ -2120,9 +2272,15 @@ def _decide(page, rec_a, rec_b, ctx=None):
         if kind == "silent":
             out["reasons"] = reasons + [rwhy]
             return out
+        if kind == "post":
+            holds += limits(page, ra, rb)                     # round 24
         if kind == "hold":
             holds.insert(0, rwhy)                             # S7: a reading reason leads the HELD message
     h = headline(page, ra, rb)
+    if quotable(h) or any(x.startswith(PART_REASON) for x in holds):              # round 25: print the sentence itself
+        q = quoted_headline(page, ra, rb)
+        if q:
+            h, holds = q, [x for x in holds if not x.startswith(PART_REASON)]
     if isinstance(h, str):
         out["outcome"], out["reasons"] = "hold", holds + [h]
         return out
@@ -2145,7 +2303,7 @@ def _fields(page, a):
     return {"path": "judge", "organisation": page.get("publisher"), "type": a.get("alert"), "new_date": a.get("new_date") or "",
             "old_date": a.get("old_date") or "", "scope": a.get("scope") or "", "scope_words": a.get("scope_words") or "",
             "sentence": a.get("sentence") or "", "signature_words": a.get("signature_words") or "", "signers": a.get("signers") or "",
-            "status": a.get("status") or ""}
+            "status": a.get("status") or "", "date_first": a.get("date_first") or "", "date_last": a.get("date_last") or ""}
 
 def address_events(entries, url):
     """R1: the standing alerts already posted from this address (the record keeps each text alert's page address), as
@@ -2192,12 +2350,11 @@ def company_dates(entries, plan_values, known_whole, announced):
     from .onepost import fields_from_entry, WHOLE
     withdrawn = withdrawn_ids(entries)
     cands = {}
-    def add(org, raw, src, strong, day=""):
-        ys = years(raw)
-        if not ys:
-            return
-        r = rng(raw) or (datetime.date(min(ys), 1, 1), datetime.date(min(ys), 12, 31))
-        cands.setdefault(family(org), []).append((r[1], raw, src, strong, day or ""))
+    def add(org, x, src, strong, day=""):
+        x = x if isinstance(x, dict) else {"raw": x}
+        r = days(x, rng)
+        if r:
+            cands.setdefault(family(org), []).append((r[1], x.get("new_date") or x.get("raw") or r[1], src, strong, day or "", r[0]))
     many = lambda v: v if isinstance(v, (list, tuple)) else [v]
     for org, raw in (plan_values or {}).items():
         for x in many(raw):
@@ -2212,9 +2369,9 @@ def company_dates(entries, plan_values, known_whole, announced):
         if not f:
             continue
         if f.get("path") == "judge" and f.get("scope") == "WHOLE_ORGANISATION" and f.get("type") in ("AHEAD_OF_SCHEDULE", "AHEAD OF SCHEDULE"):
-            add(e.get("organisation"), f.get("new_date"), "posted %s" % e.get("id"), True, (e.get("published_utc") or "")[:10])
+            add(e.get("organisation"), f, "posted %s" % e.get("id"), True, (e.get("published_utc") or "")[:10])
         elif f.get("path") == "plan_date" and (f.get("whole_organisation_milestone") or f.get("milestone_id") in WHOLE):
-            add(e.get("organisation"), f.get("new_date"), "posted %s" % e.get("id"), True, (e.get("published_utc") or "")[:10])
+            add(e.get("organisation"), f, "posted %s" % e.get("id"), True, (e.get("published_utc") or "")[:10])
     from .pagestore import norm_url
     gone_urls = {norm_url((fields_from_entry(e) or {}).get("page_url") or "") for e in entries or [] if e.get("id") in withdrawn} - {""}
     for x in announced or []:
@@ -2224,20 +2381,22 @@ def company_dates(entries, plan_values, known_whole, announced):
     out = {}
     for org, cs in cands.items():
         cs.sort(key=lambda c: c[0])
-        end, raw, src, strong, day = cs[0]
-        days = sorted(c[4] for c in cs if c[0] == end and c[4])
-        out[org] = {"raw": raw, "year": min(years(raw)), "by_hand_or_posted": any(c[3] for c in cs if c[0] == end), "sources": [c[2] for c in cs],
-                    "day": days[0] if days else ""}
+        end, raw, src, strong, day, start = cs[0]
+        seen = sorted(c[4] for c in cs if c[0] == end and c[4])
+        out[org] = {"raw": raw, "year": min(years(raw) or {int(end[:4])}), "date_first": start, "date_last": end, "by_hand_or_posted": any(c[3] for c in cs if c[0] == end), "sources": [c[2] for c in cs],
+                    "day": seen[0] if seen else ""}
     return out
 
 def withdrawn_ids(entries):
-    """Alerts withdrawn by a correction or by a signed note that says so (QC-2026-0005 to 0007, 13 Dec 2026)."""
+    """Alerts that do not count as posted: withdrawn by a correction or by a signed note that says so (QC-2026-0005 to 0007,
+    13 Dec 2026), or never sent (22 Dec 2026)."""
     out = {e.get("corrects") for e in entries or [] if e.get("type") == "correction"}
     out |= {e.get("about") for e in entries or [] if e.get("type") == "note" and (e.get("facts") or {}).get("withdrawn")}
-    return out
+    from .onepost import unsent_ids
+    return out | unsent_ids(entries)
 
 ANSWER_ORDER = ("alert", "sentence", "scope", "scope_words", "old_date", "new_date", "signatures_named", "signature_words", "signers",
-                "timing", "actor", "status", "covered")
+                "timing", "actor", "status", "covered", "part", "conditions", "noun")
 
 def describe(d, page):
     """The private message text for a hold: page address, BOTH judges' full answers (every field), and the reason."""
@@ -2257,17 +2416,18 @@ def describe(d, page):
     return "\n".join(lines)
 
 # ------------------------------------------------------------------------------------------------- the state the rules read
-def standing_alerts(entries, publisher, n=10):
+def standing_alerts(entries, publisher, n=10, others=False):
     """The channel's posted alerts for this publisher (its family) that still stand, most recent first, at most n:
-    [{day, label, headline, organisation}]. Notes, corrections, the reset and withdrawn alerts are left out."""
+    [{day, label, headline, organisation}]. Notes, corrections, the reset and withdrawn alerts are left out. others: those of
+    every other publisher instead."""
     gone = withdrawn_ids(entries)
     out = []
     for e in reversed(entries or []):
         if e.get("id") in gone or e.get("type") in ("note", "correction", "reset", "also_posted_as"):
             continue
-        if family(e.get("organisation")) != family(publisher):
+        if (family(e.get("organisation")) != family(publisher)) != others:
             continue
-        line = (e.get("facts") or {}).get("line") or e.get("line") or e.get("headline") or e.get("title") or ""
+        line = (e.get("facts") or {}).get("line") or e.get("line") or e.get("headline") or e.get("title") or _posted_line(e)
         label, _, head = line.partition(": ")
         if not head:
             label, head = (e.get("type") or "").replace("_", " ").upper(), line
@@ -2280,16 +2440,25 @@ def standing_alerts(entries, publisher, n=10):
         out.append({"day": (e.get("published_utc") or "")[:10], "label": label.strip(), "headline": head.split("\n")[0].strip(),
                     "organisation": e.get("organisation"), "id": e.get("id"), "type": f.get("type") or "",
                     "new_date": f.get("new_date") or "", "scope": scope, "scope_words": f.get("scope_words") or f.get("milestone") or "",
-                    "unknown": bool(dated and not (years(f.get("new_date") or "") and scope))})
+                    "date_first": f.get("date_first") or "", "date_last": f.get("date_last") or "",
+                    "unknown": bool(dated and not (days(f, rng) and scope))})
         if n and len(out) >= n:                                    # round 21 (8): n=None for the holds: never capped
             break
     return out
 
+def _posted_line(e):
+    """The first line the channel really posted for an alert from a key list or a plan page, its label included."""
+    from .alert import render
+    try:
+        return render(e, "", "").split("\n")[0] if e.get("facts") else e.get("what_changed") or ""
+    except Exception:                                              # an entry this version cannot render: what it says of itself
+        return e.get("what_changed") or ""
+
 def withdrawn_urls(entries):
-    """Round 21 (10c): the page addresses of text alerts withdrawn by a correction or a note."""
-    from .onepost import fields_from_entry
+    """Round 21 (10c): the page addresses of text alerts withdrawn by a correction or a note. Not of one that was never sent."""
+    from .onepost import fields_from_entry, unsent_ids
     from .pagestore import norm_url
-    gone = withdrawn_ids(entries)
+    gone = withdrawn_ids(entries) - unsent_ids(entries)
     out = set()
     for e in entries or []:
         if e.get("id") in gone and e.get("rule") == "J_text_judge":
@@ -2362,7 +2531,7 @@ def context(entries, plan, unreadable, hand, announced, gov_published, url, publ
     case harness and tools/judge_v4_dry.py, so both build the same state.
     Round 4: gov_covers {body: {year: [what the deadline covers]}} (B4) and hand_other {family: [{raw, covers}]}, the dates
     held by hand that are not company-wide (B7); both are shown to the judges in the facts block."""
-    from .onepost import fields_from_entry
+    from .onepost import fields_from_entry, unsent_ids
     from .judge import GOV
     company = company_dates(entries, plan, hand, announced)
     gov = {k: dict(v) for k, v in (gov_published or {}).items()}
@@ -2370,6 +2539,7 @@ def context(entries, plan, unreadable, hand, announced, gov_published, url, publ
     pub = [[k, int(y), d, ""] for k, v in (gov_published or {}).items() for y, d in v.items()]
     covers = {k: {int(y): list(c if isinstance(c, list) else [c]) for y, c in v.items()} for k, v in (gov_covers or {}).items()}
     gone = withdrawn_ids(entries)
+    unsent = unsent_ids(entries)
     for e in entries or []:
         f = fields_from_entry(e) if e.get("id") not in gone else None
         if not f:
@@ -2378,7 +2548,7 @@ def context(entries, plan, unreadable, hand, announced, gov_published, url, publ
         govt = f.get("scope") == "GOVERNMENT_DEADLINE" or (f.get("path") == "plan_date" and org in GOV) or \
             (org in GOV and f.get("path") == "judge" and f.get("type") == "AHEAD_OF_SCHEDULE")     # round 21 (5): any scope
         if govt:
-            for y in years(f.get("new_date")):
+            for y in {int(f["date_last"][:4])} if given(f) else years(f.get("new_date")):
                 gov.setdefault(org, {})[y] = min(gov.get(org, {}).get(y, "9999"), (e.get("published_utc") or "")[:10])
                 pub.append([org, y, (e.get("published_utc") or "")[:10], f.get("page_url") or e.get("source_url") or ""])
                 c = f.get("scope_words") or f.get("milestone") or ""
@@ -2386,5 +2556,7 @@ def context(entries, plan, unreadable, hand, announced, gov_published, url, publ
                     covers[org][y].append(c)
     return {"company": company, "gov_held": gov, "gov_pub": pub, "gov_country": gov_countries(gov_country), "gov_covers": covers, "plan_unreadable": sorted(set(unreadable or ()) - set(company)),
             "address_events": address_events(entries, url), "standing": standing_alerts(entries, publisher, n=None),   # round 21 (8)
+            "others": standing_alerts(entries, publisher, n=None, others=True),       # 22 Dec 2026: one event, two publishers
             "withdrawn_urls": withdrawn_urls(entries),
+            "unsent_pages": [(e.get("facts") or {}).get("page_key") for e in entries or [] if e.get("id") in unsent],
             "hand_other": {family(k): list(v) for k, v in (hand_other or {}).items()}}

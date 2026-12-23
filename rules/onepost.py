@@ -9,7 +9,7 @@ the seeds below: what was made public or held by hand before this code existed. 
 it is a private message to Harvey and a private log line, and Harvey can post a held alert after all.
 
 Pure functions only; the engine calls `decide`. Nothing here reads the network or the clock."""
-import re, calendar
+import re, calendar, datetime
 from .dates import normalise
 
 # ------------------------------------------------------------------------------------------------------------- who
@@ -19,9 +19,9 @@ FAMILY = {                                   # parts of one organisation count a
     "department of war": "Department of War", "us department of defense": "Department of War", "department of defense": "Department of War",
     "let's encrypt": "Let's Encrypt", "isrg": "Let's Encrypt", "microsoft": "Microsoft", "cloudflare": "Cloudflare",
     "openai": "OpenAI", "anthropic": "Anthropic", "nsa": "NSA", "nist": "NIST", "uk ncsc": "UK NCSC", "ncsc": "UK NCSC",
-    "gsa": "GSA", "ca/browser forum": "CA/Browser Forum", "ccadb": "CCADB", "bitcoin": "Bitcoin",
+    "gsa": "GSA", "login.gov": "GSA", "us federal pki": "GSA", "ca/browser forum": "CA/Browser Forum", "ccadb": "CCADB", "bitcoin": "Bitcoin",
     "amazon": "Amazon", "apple": "Apple", "oracle": "Oracle"}
-GOVERNMENT = {"White House": "US", "NIST": "US", "NSA": "US", "Department of War": "US", "GSA": "US", "UK NCSC": "UK"}
+GOVERNMENT = {"White House": "US", "NIST": "US", "NSA": "US", "Department of War": "US", "GSA": "US", "CISA": "US", "UK NCSC": "UK"}
 NAMES = {                                    # how each organisation is written inside a sentence
     "Google": r"\bgoogle\b", "Microsoft": r"\bmicrosoft\b", "Cloudflare": r"\bcloudflare\b", "OpenAI": r"\bopenai\b",
     "Anthropic": r"\banthropic\b", "Let's Encrypt": r"\blet['’]s encrypt\b|\bisrg\b", "NSA": r"\bnsa\b|national security agency",
@@ -80,6 +80,28 @@ def date_range(raw):
         return ("%d-01-01" % y, "%d-06-30" % y) if first else ("%d-07-01" % y, "%d-12-31" % y)
     return normalise(s)
 
+def given(x, f="date"):
+    """The (first, last) day that a judge's answer, or what is kept of it, gives for its date (f "date") or for the earlier one
+    ("old"), as YYYY-MM-DD. None unless both are real days, in order."""
+    d = x.get(f + "_first"), x.get(f + "_last")
+    try:
+        ok = all(re.fullmatch("[0-9]{4}-[0-9]{2}-[0-9]{2}", v) and datetime.date.fromisoformat(v) for v in d) and d[0] <= d[1]
+    except (TypeError, ValueError):
+        return None
+    return d if ok else None
+
+def days(x, words=date_range):
+    """(first, last) day of the date of an answer, an alert or a held date: the days given, if any; else, for what was recorded
+    before the judges gave days, what the reader `words` makes of its words. None when there are none."""
+    r = given(x) or words(x.get("new_date") or x.get("raw") or "")
+    return r and (str(r[0]), str(r[1]))
+
+def say(x, f="date"):
+    """A date as a person or a judge reads it: its words, when there are any, and its days."""
+    w = x.get("old_date") if f == "old" else x.get("new_date") or x.get("raw")
+    d = " to ".join(dict.fromkeys(given(x, f) or ()))
+    return "%s (%s)" % (w, d) if w and d else w or d or "none"
+
 def _day(seen):
     m = re.search(r"(20\d\d)-(\d\d)-(\d\d)", seen or "")
     return calendar.timegm((int(m.group(1)), int(m.group(2)), int(m.group(3)), 0, 0, 0)) / 86400.0 if m else None
@@ -90,7 +112,7 @@ def event(c):
     p = c.get("path")
     e = {"path": p, "org": family(c.get("organisation")), "source": c.get("source"), "seen": c.get("seen"), "sentence": c.get("sentence") or "",
          "names": set(), "signers": set(), "kinds": set(), "whole": None, "scope": c.get("scope") or "", "thing_words": set(),
-         "date_raw": "", "id": c.get("id"), "role": c.get("role") or "", "key": c.get("key") or "", "milestone_id": c.get("milestone_id")}
+         "date_raw": c.get("new_date") or "", "days": days(c), "id": c.get("id"), "role": c.get("role") or "", "key": c.get("key") or "", "milestone_id": c.get("milestone_id")}
     if p == "judge":
         k = JUDGE_KIND.get(c.get("type"), "unknown")
         if k == "milestone":
@@ -106,13 +128,11 @@ def event(c):
         e["whole"] = e["scope"] == "WHOLE_ORGANISATION"
         e["thing_words"] = _words(c.get("scope_words"))
         e["thing_text"] = ((c.get("scope_words") or "") + " " + e["sentence"]).lower()
-        e["date_raw"] = c.get("new_date") or ""
         e["algs"] = {a.upper() for a in ALG.findall((c.get("signature_words") or "") + " " + e["sentence"])}
     elif p == "plan_date":
         e["kinds"] = {"date"}
         e["whole"] = bool(c.get("whole_organisation_milestone")) or c.get("milestone_id") in WHOLE
         e["thing_words"] = _words(c.get("milestone"))
-        e["date_raw"] = c.get("new_date") or ""
     elif p == "key":
         e["kinds"] = set(KEY_KIND.get(c.get("step"), {"unknown:" + str(c.get("step"))}))
         e["algs"] = {a.upper() for a in ALG.findall(e["key"])}
@@ -166,12 +186,10 @@ def same_date(a, b):
     if a["kinds"] == b["kinds"] == {"call"}:
         da, db = _day(a["seen"]), _day(b["seen"])
         return da is not None and db is not None and abs(db - da) <= CALL_WINDOW_DAYS
-    ra, rb = date_range(a["date_raw"]), date_range(b["date_raw"])
-    if not a["date_raw"] and not b["date_raw"]:
-        return True                                       # a change with no date on either side
-    if ra is None or rb is None:
-        return bool(a["date_raw"]) and a["date_raw"].strip().lower() == b["date_raw"].strip().lower()
-    return rb[1] >= ra[1]
+    if a["days"] and b["days"]:
+        return b["days"][1] >= a["days"][1]
+    # no days on either side: a change with no date, or a date in words that cannot be read (a named release)
+    return not (a["days"] or b["days"]) and a["date_raw"].strip().lower() == b["date_raw"].strip().lower()
 
 def same_event(earlier, later):
     """(True, why) only if all four parts are the same; otherwise (False, the first part that differs)."""
@@ -216,10 +234,12 @@ def fields_from_entry(e):
     f = e.get("facts") or {}
     seen = e.get("published_utc") or ""
     if e.get("rule") == "J_text_judge":
-        a = (f.get("judge") or {}).get("A") or {}
+        j = f.get("judge") or {}
+        # what was kept with the headline, or the answer of the judge whose words were posted (22 Dec 2026); before that, A
+        a = (j.get("kept") if j.get("writer") else None) or j.get(j.get("writer") or "A") or {}
         s = lambda k: a.get(k) if isinstance(a.get(k), str) else ""
         return {"path": "judge", "organisation": e.get("organisation"), "source": e.get("target_id"), "type": (f.get("judge") or {}).get("both") or s("alert"),
-                "new_date": s("new_date"), "old_date": s("old_date"), "scope": s("scope"), "scope_words": s("scope_words"), "sentence": s("sentence"),
+                "new_date": s("new_date"), "old_date": s("old_date"), "date_first": s("date_first"), "date_last": s("date_last"), "scope": s("scope"), "scope_words": s("scope_words"), "sentence": s("sentence"),
                 "signature_words": s("signature_words"), "signers": s("signers"), "page_url": f.get("page_url") or "", "seen": seen, "id": e.get("id")}
     if e.get("rule") in DATE_RULES and f.get("date_id"):
         return {"path": "plan_date", "organisation": e.get("organisation"), "source": e.get("target_id"), "milestone_id": f.get("date_id"),
@@ -251,17 +271,23 @@ def seeds(cfg):
     for t in (cfg or {}).get("targets", []):
         for did, raw in sorted((t.get("known_dates") or {}).items()):
             out.append(("held since 7843676: %s %s" % (did, raw), {"path": "plan_date", "organisation": t.get("organisation"), "source": t["id"],
-                        "milestone_id": did, "milestone": (t.get("milestones") or {}).get(did, ""), "whole_organisation_milestone": did in WHOLE,
+                        "milestone_id": did, "milestone": (t.get("milestones") or {}).get(did) or did, "whole_organisation_milestone": did in WHOLE,
                         "old_date": "", "new_date": raw, "seen": KNOWN_DATES_DAY, "seed": True}))
     for org, date, scope, day, why in GOVERNMENT_SEEDS:
         out.append(("government repeat list: %s %s (%s, %s)" % (org, date, why, day), {"path": "judge", "organisation": org, "type": "AHEAD_OF_SCHEDULE",
                     "new_date": date, "old_date": "", "scope": "GOVERNMENT_DEADLINE", "scope_words": scope, "sentence": "", "signers": "", "seen": day, "seed": True}))
     return out
 
+def unsent_ids(entries):
+    """Alerts in the record that never reached the channel, by the signed note the posting server made when it gave them up
+    (qc.cluster, _note_given_up). They count as posted nowhere."""
+    return {e.get("about") for e in entries or [] if e.get("type") == "note" and (e.get("facts") or {}).get("never_sent") is True}
+
 def memory(entries, cfg):
-    """(label, fields) of every alert already posted in the record, less any withdrawn by a correction, plus the seeds."""
+    """(label, fields) of every alert already posted in the record, less any withdrawn by a correction or never sent, plus the seeds."""
     withdrawn = {e.get("corrects") for e in entries if e.get("type") == "correction"}
     withdrawn |= {e.get("about") for e in entries if e.get("type") == "note" and (e.get("facts") or {}).get("withdrawn")}   # quiet-v1 (R8)
+    withdrawn |= unsent_ids(entries)
     out = [(e["id"], f) for e in entries if e.get("id") not in withdrawn for f in [fields_from_entry(e)] if f and f.get("path") != "other"]
     return out + seeds(cfg)
 
